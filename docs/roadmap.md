@@ -14,7 +14,7 @@ Estados: ⬜ libre · 🟡 en curso · ✅ mergeada
 ## Bloque 1: esqueletos (en paralelo)
 | # | Tarea | Área | Quién | Estado |
 |---|---|---|---|---|
-| 1.1 | Esqueleto de la API: Express, conexión a Mongo, manejo de errores, CORS, helmet, limiters, ESLint y Jest | api | Claude | ⬜ |
+| 1.1 | Esqueleto de la API: Express, conexión a Mongo, manejo de errores, CORS, helmet, limiters, ESLint y Jest | api | Claude | 🟡 |
 | 1.2 | Esqueleto del front: Vite + React, Router, Redux, `api.config.js`, `errors.js`, ESLint y variables de `DESIGN.md` en `styles.css` | web | Codex | ⬜ |
 
 ## Bloque 2: lo público (en paralelo)
