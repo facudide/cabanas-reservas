@@ -14,13 +14,13 @@ Estados: ⬜ libre · 🟡 en curso · ✅ mergeada
 ## Bloque 1: esqueletos (en paralelo)
 | # | Tarea | Área | Quién | Estado |
 |---|---|---|---|---|
-| 1.1 | Esqueleto de la API: Express, conexión a Mongo, manejo de errores, CORS, helmet, limiters, ESLint y Jest | api | Claude | 🟡 |
-| 1.2 | Esqueleto del front: Vite + React, Router, Redux, `api.config.js`, `errors.js`, ESLint y variables de `DESIGN.md` en `styles.css` | web | Codex | 🟡 |
+| 1.1 | Esqueleto de la API: Express, conexión a Mongo, manejo de errores, CORS, helmet, limiters, ESLint y Jest | api | Claude | ✅ |
+| 1.2 | Esqueleto del front: Vite + React, Router, Redux, `api.config.js`, `errors.js`, ESLint y variables de `DESIGN.md` en `styles.css` | web | Codex | ✅ |
 
 ## Bloque 2: lo público (en paralelo)
 | # | Tarea | Área | Quién | Estado |
 |---|---|---|---|---|
-| 2.1 | Modelos Cabaña y Reserva, `GET /cabanas`, `GET /cabanas/:slug` y seed con cabañas de ejemplo | api | Claude | ⬜ |
+| 2.1 | Modelos Cabaña y Reserva, `GET /cabanas`, `GET /cabanas/:slug` y seed con cabañas de ejemplo | api | Claude | 🟡 |
 | 2.2 | Disponibilidad y `POST /reservas` con transacción, solapamiento y tests | api | Claude | ⬜ |
 | 2.3 | Home, listado y detalle de cabaña con galería, usando datos mock con la forma del contrato | web | Codex | ⬜ |
 | 2.4 | Calendario de disponibilidad, formulario de reserva y pantalla de "solicitud enviada" | web | Codex | ⬜ |
