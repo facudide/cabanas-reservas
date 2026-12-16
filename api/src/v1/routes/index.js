@@ -1,4 +1,5 @@
 const express = require("express");
+const cabanaRoutes = require("./cabana.routes");
 
 const router = express.Router({ mergeParams: true });
 
@@ -6,5 +7,8 @@ const router = express.Router({ mergeParams: true });
 router.get("/health", (req, res) => {
   res.json({ message: "ok" });
 });
+
+// Rutas públicas
+router.use("/cabanas", cabanaRoutes);
 
 module.exports = router;
