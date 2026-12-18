@@ -17,7 +17,11 @@ function Mes({ cabana, mes, onChange }) {
 
   function renderDay(fecha, label) {
     const reserva = items.find((item) => item.desde <= fecha && fecha < item.hasta)
-    if (!reserva) return { 'aria-label': `Libre: ${label}`, disabled: true }
+    if (!reserva) return {
+      'aria-label': `Libre: ${label}`,
+      disabled: !cabana.activa,
+      onClick: () => navigate(`/admin/marcar?${volver}&desde=${fecha}`),
+    }
     return {
       'aria-label': `${reserva.tipo === 'bloqueo' ? 'Bloqueo' : 'Reserva'}: ${label}`,
       className: reserva.tipo === 'bloqueo' ? 'occupied' : 'endpoint',
