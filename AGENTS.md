@@ -106,6 +106,27 @@ throw error;
   CSS y clases; no se inventan colores, tipografías ni sombras nuevas.
 - **Mobile first**: el panel admin se usa sobre todo desde el celular. Todo tiene que andar bien a 375px de ancho.
 
+## SEO y velocidad (web pública)
+
+Objetivo: que cargue rápido en el celular y que Google pueda leer y mostrar cada página.
+
+- **Prerender**: las páginas públicas (home, lugar, cabaña) se generan como HTML en el build (SSG, por ejemplo
+  con `vite-react-ssg`), con los datos de la API traídos en ese momento. El calendario de disponibilidad
+  **no** se prerenderiza: se carga en el navegador, porque cambia todos los días. El panel admin sigue
+  siendo solo del lado del cliente, con `noindex`.
+- **Cada página pública** tiene su propio `<title>` y `<meta name="description">` (se usan el nombre y la
+  `descripcionCorta`), un solo `<h1>`, una URL limpia (`/lugares/rancho-del-rio`, `/cabanas/cabana-del-sauce`)
+  y `<link rel="canonical">`. Los textos nombran el pueblo: San Gregorio de Polanco.
+- **Datos estructurados**: JSON-LD `LodgingBusiness` en la home y en las páginas de lugar y cabaña. Sin
+  precios, porque no los hay.
+- **Archivos**: `sitemap.xml` generado en el build con las URLs públicas, y `robots.txt` que bloquea `/admin`.
+- **Imágenes**: siempre por Cloudinary con `f_auto,q_auto` y un ancho acorde (`w_800`, `w_1600`),
+  `loading="lazy"` salvo la de la portada, `width` y `height` definidos (para no mover el layout) y `alt` en español.
+- **Rendimiento**: sin librerías pesadas para el calendario; las tipografías con `font-display: swap`;
+  el JavaScript del admin en un chunk aparte que no se baja en la web pública.
+- **Rebuild**: cuando los dueños editan lugares, cabañas o fotos, la API avisa a Vercel con un deploy hook
+  para regenerar las páginas. Reservas y bloqueos no lo disparan.
+
 ## Antes de abrir un PR
 
 - `npm run lint` y `npm test` en el área que tocaste, sin errores.
