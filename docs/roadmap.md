@@ -43,7 +43,10 @@ Estados: ⬜ libre · 🟡 en curso · ✅ mergeada
 | # | Tarea | Área | Quién | Estado |
 |---|---|---|---|---|
 | 4.1 | Conectar el front a la API real, sacar los mocks y probar todo el flujo | web | Codex | ⬜ |
-| 4.2 | Deploy: Vercel (web), Render (api), Atlas y dominio | — | Facu | ⬜ |
+| 4.2 | SEO y velocidad: prerender de las páginas públicas, título y descripción por página, JSON-LD, `sitemap.xml`, `robots.txt` e imágenes optimizadas (ver `AGENTS.md`) | web | Codex | ⬜ |
+| 4.3 | Deploy hook: al editar lugares, cabañas o fotos, la API avisa a Vercel para regenerar las páginas | api | Claude | ⬜ |
+| 4.4 | Deploy: Vercel (web), Render (api), Atlas y dominio | — | Facu | ⬜ |
+| 4.5 | Google Business Profile de Pedacito de Pueblo (lo crean los dueños) y alta en Google Search Console | — | Facu y los dueños | ⬜ |
 
 ## Después (si lo piden)
 - Pedido de reserva desde la web, con aviso por email o WhatsApp a los dueños.
@@ -57,3 +60,4 @@ Estados: ⬜ libre · 🟡 en curso · ✅ mergeada
 - [ ] Número de WhatsApp único para los dos lugares
 - [ ] Quiénes van a cargar reservas (cuántos usuarios admin) y sus emails
 - [ ] ¿Quieren dominio propio?
+- [ ] Texto real de cada lugar y de cada cabaña que mencione San Gregorio de Polanco (qué hay cerca, cómo llegar, mejores épocas): es lo que más ayuda en Google
