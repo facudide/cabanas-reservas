@@ -26,7 +26,7 @@ async function mostrarCalendario() {
 }
 
 function dia(numero, mes = 'febrero') {
-  return screen.getByRole('button', { name: new RegExp(`^${numero} de ${mes} de 2028`) })
+  return screen.getByRole('button', { name: new RegExp(`^(Ocupado: )?${numero} de ${mes} de 2028`) })
 }
 
 it('pide hasta 12 meses de la cabaña y no permite elegir días pasados ni una estadía vacía', async () => {

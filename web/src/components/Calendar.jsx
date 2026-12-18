@@ -17,14 +17,14 @@ export default function Calendar({ desde, hasta, ocupado, entrada, salida, limit
   return (
     <div className="calendar">
       <div className="calendar-nav">
-        <button aria-label="Mes anterior" disabled={mes <= desde}
+        <button className="round" aria-label="Mes anterior" disabled={mes <= desde}
           onClick={() => setMes(inicioMes(mes, -1))}>←</button>
         <strong aria-live="polite">{nombreMes.format(primero)}</strong>
-        <button aria-label="Mes siguiente" disabled={siguiente > hasta}
+        <button className="round" aria-label="Mes siguiente" disabled={siguiente > hasta}
           onClick={() => setMes(siguiente)}>→</button>
       </div>
       <div className="calendar-days">
-        {['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'].map((dia) => (
+        {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((dia) => (
           <span key={dia} aria-hidden="true">{dia}</span>
         ))}
         {Array.from({ length: cantidad }, (_, i) => {
@@ -38,13 +38,14 @@ export default function Calendar({ desde, hasta, ocupado, entrada, salida, limit
           if (fecha === entrada) estado = ', entrada'
           else if (fecha === salida) estado = ', salida'
           else if (soloSalida) estado = ', solo salida'
-          else if (ocupada) estado = ', ocupado'
 
           return (
             <button
               key={fecha}
               style={i === 0 ? { gridColumnStart: inicioSemana + 1 } : undefined}
-              aria-label={nombreDia.format(new Date(fecha)) + estado}
+              aria-label={ocupada && !soloSalida && !extremo
+                ? `Ocupado: ${nombreDia.format(new Date(fecha))}`
+                : nombreDia.format(new Date(fecha)) + estado}
               aria-pressed={extremo || intermedio}
               aria-current={fecha === desde ? 'date' : undefined}
               className={extremo ? 'endpoint' : soloSalida ? 'checkout' : ocupada ? 'occupied' : ''}

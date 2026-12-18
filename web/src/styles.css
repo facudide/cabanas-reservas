@@ -1,3 +1,50 @@
+@import '@fontsource/cormorant-garamond/latin-400.css';
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-600.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+
+:root {
+  /* Colores */
+  --color-fondo: #F5EFE6;          /* arena: fondo de toda la web */
+  --color-tinta: #2A241D;          /* texto principal y botón oscuro */
+  --color-texto-suave: #6B5F52;    /* párrafos, leyendas */
+  --color-acento: #7A4E31;         /* madera: botones, eyebrows, links */
+  --color-sobre-acento: #FFFFFF;   /* texto sobre el acento */
+  --color-oliva: #3A4636;          /* bloques oscuros ("Cómo reservar") y fondo de la foto principal */
+  --color-oliva-texto: #DCE2D6;    /* párrafos sobre oliva */
+  --color-oliva-detalle: #D8C7A8;  /* números 01 02 03 sobre oliva */
+  --color-panel: #E9DFCE;          /* tarjetas grandes: calendario, footer */
+  --color-libre: #FBF7F0;          /* día libre */
+  --color-libre-borde: #D9CFBE;
+  --color-ocupado: #E3D9C9;        /* día ocupado */
+  --color-ocupado-texto: #5F5448;
+  --color-foto-1: #CBD2C2;         /* fondo mientras no hay foto (verde claro) */
+  --color-foto-2: #D9CFBE;         /* fondo mientras no hay foto (arena) */
+  --color-velo: rgba(20, 24, 18, 0.45); /* velo oscuro sobre la foto principal */
+
+  /* Tipografías */
+  --fuente-titulo: 'Cormorant Garamond', Georgia, serif;
+  --fuente-texto: 'Inter', system-ui, sans-serif;
+
+  /* Radios */
+  --radio-boton: 999px;   /* botones y chips: píldora */
+  --radio-bloque: 28px;   /* hero, panel del calendario, footer, bloque oliva */
+  --radio-foto: 24px;     /* fotos y tarjetas */
+  --radio-dia: 12px;      /* cada día del calendario */
+
+  /* Espaciado (múltiplos de 4) */
+  --espacio-1: 8px;
+  --espacio-2: 16px;
+  --espacio-3: 24px;
+  --espacio-4: 32px;
+  --espacio-5: 48px;
+  --espacio-6: 64px;
+  --espacio-7: 96px;
+  --espacio-8: 120px;
+}
+
 *,
 *::before,
 *::after {

@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom'
 
 export default function NotFound({ message = 'Página no encontrada' }) {
   return (
-    <div className="intro">
+    <div className="wrap intro section">
       <h1>{message}</h1>
-      <p><Link to="/">Volvé al inicio</Link></p>
+      <p><Link className="text-link" to="/">Volvé al inicio</Link></p>
     </div>
   )
 }
