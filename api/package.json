@@ -8,15 +8,18 @@
     "dev": "node --watch src/server.js",
     "lint": "eslint .",
     "test": "jest",
-    "seed": "node src/seed/seed.js"
+    "seed": "node src/seed/seed.js",
+    "crear-admin": "node src/scripts/crearAdmin.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "express-rate-limit": "^7.4.0",
     "helmet": "^7.1.0",
     "joi": "^17.13.3",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.5.0"
   },
   "devDependencies": {

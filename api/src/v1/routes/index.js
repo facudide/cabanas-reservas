@@ -1,6 +1,8 @@
 const express = require("express");
 const lugarRoutes = require("./lugar.routes");
 const cabanaRoutes = require("./cabana.routes");
+const authRoutes = require("./auth.routes");
+const userRoutes = require("./user.routes");
 
 const router = express.Router({ mergeParams: true });
 
@@ -12,5 +14,9 @@ router.get("/health", (req, res) => {
 // Rutas públicas
 router.use("/lugares", lugarRoutes);
 router.use("/cabanas", cabanaRoutes);
+router.use("/auth", authRoutes);
+
+// Rutas con sesión (cada una pide el token en su router)
+router.use("/users", userRoutes);
 
 module.exports = router;

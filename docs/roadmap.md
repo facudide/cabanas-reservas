@@ -26,14 +26,14 @@ Estados: ⬜ libre · 🟡 en curso · ✅ mergeada
 | # | Tarea | Área | Quién | Estado |
 |---|---|---|---|---|
 | 2.1 | Modelos base Cabaña y Reserva, `GET /cabanas`, `GET /cabanas/:slug`, seed | api | Claude | ✅ |
-| 2.2 | Adaptar al alcance nuevo: modelo `Lugar`, sacar precios, `GET /lugares`, `GET /lugares/:slug`, `GET /cabanas/:id/disponibilidad`, service de solapamiento, seed de Pedacito de Pueblo y tests | api | Claude | 🟡 |
-| 2.3 | Home, página de cada lugar y detalle de cabaña con galería, con datos mock (`src/mocks/`) con la forma del contrato | web | Codex | 🟡 |
+| 2.2 | Adaptar al alcance nuevo: modelo `Lugar`, sacar precios, `GET /lugares`, `GET /lugares/:slug`, `GET /cabanas/:id/disponibilidad`, service de solapamiento, seed de Pedacito de Pueblo y tests | api | Claude | ✅ |
+| 2.3 | Home, página de cada lugar y detalle de cabaña con galería, con datos mock (`src/mocks/`) con la forma del contrato | web | Codex | ✅ |
 | 2.4 | Calendario de disponibilidad con selección de fechas y botón "Consultar por WhatsApp" con el mensaje ya armado | web | Codex | ⬜ |
 
 ## Bloque 3: admin (en paralelo)
 | # | Tarea | Área | Quién | Estado |
 |---|---|---|---|---|
-| 3.1 | Login, `GET /users/me`, script para crear los usuarios admin | api | Claude | ⬜ |
+| 3.1 | Login, `GET /users/me`, script para crear los usuarios admin | api | Claude | 🟡 |
 | 3.2 | Endpoints `/admin/reservas` (listar, marcar reserva o bloqueo con transacción, editar, cancelar) | api | Claude | ⬜ |
 | 3.3 | Endpoints `/admin/lugares` y `/admin/cabanas` y subida de fotos a Cloudinary | api | Claude | ⬜ |
 | 3.4 | Panel admin mobile: login, agenda por cabaña, detalle y cancelar | web | Codex | ⬜ |
