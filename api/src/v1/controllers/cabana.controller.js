@@ -1,4 +1,5 @@
 const cabanaService = require("../services/cabana.service");
+const disponibilidadService = require("../services/disponibilidad.service");
 
 const listar = async (req, res, next) => {
   try {
@@ -18,4 +19,14 @@ const obtener = async (req, res, next) => {
   }
 };
 
-module.exports = { listar, obtener };
+const disponibilidad = async (req, res, next) => {
+  try {
+    const { desde, hasta } = req.query;
+    const ocupado = await disponibilidadService.obtenerOcupado(req.params.id, desde, hasta);
+    res.json({ message: "Disponibilidad obtenida", ocupado });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { listar, obtener, disponibilidad };

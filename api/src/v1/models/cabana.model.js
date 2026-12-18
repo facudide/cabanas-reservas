@@ -7,6 +7,10 @@ const transform = (doc, ret) => {
   delete ret.__v;
   delete ret.publicId;
   delete ret.reservasVersion;
+  // Si el lugar viene populado, el contrato solo pide estos tres datos
+  if (ret.lugar && ret.lugar.slug) {
+    ret.lugar = { id: ret.lugar.id, slug: ret.lugar.slug, nombre: ret.lugar.nombre };
+  }
   return ret;
 };
 
@@ -21,8 +25,10 @@ const fotoSchema = new mongoose.Schema(
   { toJSON: { transform } }
 );
 
+// Las cabañas no tienen precio: se consulta por WhatsApp
 const cabanaSchema = new mongoose.Schema(
   {
+    lugar: { type: mongoose.Schema.Types.ObjectId, ref: "Lugar", required: true },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     nombre: { type: String, required: true, trim: true },
     descripcionCorta: { type: String, default: "" },
@@ -30,15 +36,15 @@ const cabanaSchema = new mongoose.Schema(
     capacidad: { type: Number, required: true, min: 1 },
     dormitorios: { type: Number, default: 1, min: 0 },
     banos: { type: Number, default: 1, min: 0 },
-    precioNoche: { type: Number, required: true, min: 0 },
-    moneda: { type: String, default: "UYU" },
     servicios: { type: [String], default: [] },
     fotos: { type: [fotoSchema], default: [] },
     activa: { type: Boolean, default: true },
-    // Se incrementa en cada reserva nueva: así dos solicitudes simultáneas chocan en la transacción
+    // Se incrementa en cada reserva nueva: así dos cargas simultáneas chocan en la transacción
     reservasVersion: { type: Number, default: 0 },
   },
   { timestamps: true, toJSON: { transform } }
 );
+
+cabanaSchema.index({ lugar: 1, activa: 1 });
 
 module.exports = mongoose.model("Cabana", cabanaSchema);

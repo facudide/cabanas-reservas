@@ -12,8 +12,8 @@ const crearLimiter = (windowMinutes, max, message) =>
 // Login del admin: pocos intentos para frenar fuerza bruta
 const authLimiter = crearLimiter(15, 10, "Demasiados intentos. Probá de nuevo en unos minutos");
 
-// Solicitudes de reserva desde la web pública
-const reservaLimiter = crearLimiter(60, 10, "Demasiadas solicitudes. Probá de nuevo más tarde");
+// Consultas públicas de disponibilidad (el calendario hace una por cabaña que se mira)
+const reservaLimiter = crearLimiter(15, 120, "Demasiadas consultas. Probá de nuevo en unos minutos");
 
 // Subida de fotos
 const uploadLimiter = crearLimiter(15, 30, "Demasiadas subidas. Probá de nuevo en unos minutos");
