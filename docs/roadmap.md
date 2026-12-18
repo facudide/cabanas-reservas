@@ -13,8 +13,8 @@ Estados: ⬜ libre · 🟡 en curso · ✅ mergeada
 | # | Tarea | Área | Quién | Estado |
 |---|---|---|---|---|
 | 0.1 | AGENTS.md, contrato de la API, roadmap, `.gitignore`, `.env.example` | docs | Claude | ✅ |
-| 0.2 | Reorientar docs al alcance nuevo (lugares, sin precios, solo WhatsApp) | docs | Claude | 🟡 |
-| 0.3 | `docs/DESIGN.md`: paleta, tipografías, espaciados y componentes, a partir de la maqueta aprobada | docs | Claude | ⬜ |
+| 0.2 | Reorientar docs al alcance nuevo (lugares, sin precios, solo WhatsApp) | docs | Claude | ✅ |
+| 0.3 | `docs/DESIGN.md`: paleta, tipografías, espaciados y componentes, a partir de la maqueta aprobada | docs | Claude | 🟡 |
 
 ## Bloque 1: esqueletos
 | # | Tarea | Área | Quién | Estado |
@@ -29,6 +29,7 @@ Estados: ⬜ libre · 🟡 en curso · ✅ mergeada
 | 2.2 | Adaptar al alcance nuevo: modelo `Lugar`, sacar precios, `GET /lugares`, `GET /lugares/:slug`, `GET /cabanas/:id/disponibilidad`, service de solapamiento, seed de Pedacito de Pueblo y tests | api | Claude | ✅ |
 | 2.3 | Home, página de cada lugar y detalle de cabaña con galería, con datos mock (`src/mocks/`) con la forma del contrato | web | Codex | ✅ |
 | 2.4 | Calendario de disponibilidad con selección de fechas y botón "Consultar por WhatsApp" con el mensaje ya armado | web | Codex | 🟡 |
+| 2.5 | Aplicar `docs/DESIGN.md` a la web pública: variables en `styles.css`, tipografías, header, hero, tarjetas, calendario, "Cómo reservar" y footer; revisar a 375, 768 y 1280px | web | Codex | ⬜ |
 
 ## Bloque 3: admin (en paralelo)
 | # | Tarea | Área | Quién | Estado |
