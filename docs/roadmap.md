@@ -39,14 +39,14 @@ Estados: ⬜ libre · 🟡 en curso · ✅ mergeada
 | 3.3 | Endpoints `/admin/lugares` y `/admin/cabanas` y subida de fotos a Cloudinary | api | Claude | ✅ |
 | 3.4 | Panel admin mobile: login, agenda por cabaña, detalle y cancelar | web | Codex | ⬜ |
 | 3.5 | Panel admin: "Marcar reserva", bloqueo de fechas y gestión de lugares, cabañas y fotos | web | Codex | ⬜ |
-| 3.6 | Prueba real de la API contra Atlas y Cloudinary (`npm run probar`): sesión, reservas, doble carga y fotos | api | Claude | 🟡 |
+| 3.6 | Prueba real de la API contra Atlas y Cloudinary (`npm run probar`): sesión, reservas, doble carga y fotos | api | Claude | ✅ |
 
 ## Bloque 4: salida
 | # | Tarea | Área | Quién | Estado |
 |---|---|---|---|---|
 | 4.1 | Conectar el front a la API real, sacar los mocks y probar todo el flujo | web | Codex | ⬜ |
 | 4.2 | SEO y velocidad: prerender de las páginas públicas, título y descripción por página, JSON-LD, `sitemap.xml`, `robots.txt` e imágenes optimizadas (ver `AGENTS.md`) | web | Codex | ⬜ |
-| 4.3 | Deploy hook: al editar lugares, cabañas o fotos, la API avisa a Vercel para regenerar las páginas | api | Claude | ⬜ |
+| 4.3 | Deploy hook: al editar lugares, cabañas o fotos, la API avisa a Vercel para regenerar las páginas | api | Claude | 🟡 |
 | 4.4 | Deploy: Vercel (web), Render (api), Atlas y dominio | — | Facu | ⬜ |
 | 4.5 | Google Business Profile de Pedacito de Pueblo (lo crean los dueños) y alta en Google Search Console | — | Facu y los dueños | ⬜ |
 
