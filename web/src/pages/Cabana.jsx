@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
+import Availability from '../components/Availability'
 import Gallery from '../components/Gallery'
 import { getCabana } from '../mocks/catalogo'
 import NotFound from './NotFound'
@@ -32,6 +33,7 @@ export default function Cabana() {
           </ul>
         </div>
       </article>
+      <Availability key={cabana.id} cabana={cabana} />
     </>
   )
 }
