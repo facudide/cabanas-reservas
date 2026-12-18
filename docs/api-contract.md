@@ -149,18 +149,38 @@ De `activa` a `cancelada`; libera las fechas. Cancelar una ya cancelada responde
 
 ## Admin: lugares y cabañas
 
+Todas son [admin]. Los lugares y las cabañas no se borran: se desactivan, para no perder el historial de reservas.
+
 | Método | Ruta | Qué hace |
 |---|---|---|
-| `GET` | `/admin/lugares` | Lista todos, activos e inactivos |
+| `GET` | `/admin/lugares` | Lista todos, activos e inactivos → `{ message, items: [Lugar] }` |
+| `POST` | `/admin/lugares` | Crea un lugar → `201 { message, lugar }` |
 | `PATCH` | `/admin/lugares/:id` | Edita textos u orden, o lo activa/desactiva (`activo`) |
 | `POST` | `/admin/lugares/:id/fotos` | Sube fotos (ver abajo) |
-| `GET` | `/admin/cabanas?lugarId=` | Lista todas, activas e inactivas |
-| `POST` | `/admin/cabanas` | Crea una cabaña (`lugarId` obligatorio) |
+| `PATCH` | `/admin/lugares/:id/fotos/orden` | `{ "orden": ["f3", "f1", "f2"] }` |
+| `PATCH` | `/admin/lugares/:id/fotos/:fotoId` | `{ "alt": "El río al atardecer" }` |
+| `DELETE` | `/admin/lugares/:id/fotos/:fotoId` | Borra la foto, también de Cloudinary |
+| `GET` | `/admin/cabanas?lugarId=` | Lista todas, activas e inactivas → `{ message, items: [Cabaña] }` |
+| `POST` | `/admin/cabanas` | Crea una cabaña (`lugarId` obligatorio) → `201 { message, cabana }` |
 | `PATCH` | `/admin/cabanas/:id` | Edita datos o la activa/desactiva (`activa`) |
 | `POST` | `/admin/cabanas/:id/fotos` | Sube fotos (ver abajo) |
 | `PATCH` | `/admin/cabanas/:id/fotos/orden` | `{ "orden": ["f3", "f1", "f2"] }` |
+| `PATCH` | `/admin/cabanas/:id/fotos/:fotoId` | `{ "alt": "Frente de la cabaña" }` |
 | `DELETE` | `/admin/cabanas/:id/fotos/:fotoId` | Borra la foto, también de Cloudinary |
 
-**Fotos:** multipart, campo `fotos`, máx. 10 por pedido, JPG/PNG/WebP de hasta 8 MB · `uploadLimiter`.
-Todas son [admin] y responden `{ message, lugar }` o `{ message, cabana }`. Los lugares y las cabañas no
-se borran: se desactivan, para no perder el historial de reservas.
+**Campos que se mandan** (en el `PATCH` va cualquiera de ellos, pero al menos uno):
+- Lugar: `nombre` (obligatorio al crear, máx. 100), `descripcionCorta` (máx. 160, es la descripción que ve Google),
+  `descripcion` (máx. 5000), `ubicacion` (máx. 500), `orden` (entero, 0 o más) y, solo en el `PATCH`, `activo`.
+- Cabaña: `lugarId` (solo al crear; una cabaña no cambia de lugar), `nombre` (obligatorio al crear, máx. 100),
+  `descripcionCorta` (máx. 160), `descripcion` (máx. 5000), `capacidad` (1 a 50, obligatoria al crear),
+  `dormitorios` y `banos` (0 a 20), `servicios` (hasta 30 textos de máx. 40) y, solo en el `PATCH`, `activa`.
+
+**Slug:** sale del `nombre` al crear (sin tildes, en minúsculas y con guiones) y **no cambia después**, para no romper
+las URLs que ya indexó Google. El de la cabaña es único en toda la web: si ya existe, se agrega `-2`, `-3`...
+
+**Fotos:**
+- Subida: multipart, campo `fotos`, máx. 10 por pedido, JPG/PNG/WebP de hasta 8 MB · `uploadLimiter`.
+  Quedan al final del orden, con el `alt` igual al nombre del lugar o de la cabaña (se puede cambiar con el `PATCH` de la foto).
+- Orden: `orden` tiene que traer **todos** los ids de las fotos y ninguno de más; si no, `400`.
+- `url` es la dirección de Cloudinary sin transformaciones: el front agrega `f_auto,q_auto` y el ancho.
+- Las respuestas son `{ message, lugar }` o `{ message, cabana }`, con las fotos ya ordenadas.
