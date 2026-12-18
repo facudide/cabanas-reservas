@@ -471,6 +471,21 @@ describe("fotos", () => {
     expect(doc.fotos).toHaveLength(1);
   });
 
+  it("si Cloudinary no confirma el borrado lo deja en el log pero responde 200", async () => {
+    const doc = docConFotos();
+    Cabana.findById.mockImplementation(() => consulta(doc));
+    cloudinary.uploader.destroy.mockResolvedValue({ result: "not found" });
+    const consola = jest.spyOn(console, "error").mockImplementation(() => {});
+
+    const res = await request(app)
+      .delete(`/api/v1/admin/cabanas/${CABANA_ID}/fotos/f1`)
+      .set("Authorization", admin);
+
+    expect(res.status).toBe(200);
+    expect(consola).toHaveBeenCalledWith("Cloudinary no confirmó el borrado de p1: not found");
+    consola.mockRestore();
+  });
+
   it("responde 404 si la foto no existe", async () => {
     Cabana.findById.mockImplementation(() => consulta(docConFotos()));
 

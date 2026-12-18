@@ -278,12 +278,16 @@ const run = async () => {
       const r = await llamar("DELETE", `/admin/cabanas/${creados.cabana}/fotos/${fotoId}`);
       esperar(r.status === 200 && r.body.cabana.fotos.length === 0, `status ${r.status}`);
       let sigueAhi = true;
+      let detalle = "";
       try {
         await cloudinary.api.resource(publicId);
       } catch (error) {
-        sigueAhi = error.http_code !== 404;
+        // El SDK de Cloudinary rechaza con { error: { http_code, message } }, no con el código suelto
+        const codigo = error.http_code || (error.error && error.error.http_code);
+        sigueAhi = codigo !== 404;
+        detalle = ` (Cloudinary respondió: ${codigo || "?"} ${(error.error && error.error.message) || error.message || ""})`;
       }
-      esperar(!sigueAhi, "la foto sigue en Cloudinary");
+      esperar(!sigueAhi, `la foto sigue en Cloudinary${detalle}`);
     });
   } finally {
     console.log("\nLimpiando los datos de prueba...");
