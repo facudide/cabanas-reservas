@@ -31,7 +31,7 @@ it('redirige al login cuando no hay sesión', () => {
 it('redirige a la portada si el rol no tiene permiso', () => {
   store.dispatch(login({ token: 'prueba', user: { role: 'otro' } }))
   renderAdmin()
-  expect(screen.getByRole('heading').textContent).toBe('Cabañas Reservas')
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Elegí tu lugar')
 })
 
 it('envía el token al recuperar el usuario y espera el rol antes de mostrar el panel', async () => {
