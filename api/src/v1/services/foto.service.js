@@ -122,7 +122,11 @@ const fotoService = {
     if (publicId) {
       try {
         configurar();
-        await cloudinary.uploader.destroy(publicId);
+        const respuesta = await cloudinary.uploader.destroy(publicId);
+        // Cloudinary contesta { result: "ok" } cuando la borró; cualquier otra cosa es raro y queda en el log
+        if (respuesta && respuesta.result !== "ok") {
+          console.error(`Cloudinary no confirmó el borrado de ${publicId}: ${respuesta.result}`);
+        }
       } catch (error) {
         // La foto ya no se muestra; si Cloudinary falla queda una imagen suelta, pero no se rompe el panel
         console.error("No se pudo borrar la foto de Cloudinary", error);
