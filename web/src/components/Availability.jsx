@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getErrorMessage } from '../config/errors'
 import { getDisponibilidad } from '../mocks/disponibilidad'
 import { fechaCorta, fechaISO, hoyEnUruguay } from '../utils/fechas'
+import WhatsAppButton from './WhatsAppButton'
 import Calendar from './Calendar'
 import ErrorAlert from './ErrorAlert'
 import './Availability.css'
@@ -41,15 +42,13 @@ export default function Availability({ cabana }) {
     }
   }
 
-  const numero = import.meta.env.VITE_WHATSAPP_NUMBER?.trim()
-  const numeroValido = /^[1-9]\d{6,14}$/.test(numero)
   const llegada = fechaCorta(entrada)
   const partida = fechaCorta(salida)
   const mensaje = `¡Hola! Quería consultar por ${cabana.nombre} (${cabana.lugar.nombre}) del ${llegada} al ${partida}. ¿Está disponible?`
 
   return (
     <section className="availability" aria-labelledby="availability-title">
-      <h2 id="availability-title">Disponibilidad</h2>
+      <h3 id="availability-title">{cabana.nombre}</h3>
       <div className="availability-content">
         <Calendar
           {...disponibilidad}
@@ -69,15 +68,7 @@ export default function Availability({ cabana }) {
             {entrada && !salida && <p>Elegí la salida. Podés salir hasta el {fechaCorta(limiteSalida)} inclusive.</p>}
             {salida && <p>La noche de salida no se cuenta.</p>}
           </div>
-          {salida && numeroValido ? (
-            <a className="whatsapp" href={`https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`}
-              target="_blank" rel="noopener noreferrer">
-              Consultar por WhatsApp
-            </a>
-          ) : (
-            <button className="whatsapp" disabled>Consultar por WhatsApp</button>
-          )}
-          {salida && !numeroValido && <p role="status">La consulta por WhatsApp todavía no está disponible.</p>}
+          <WhatsAppButton message={mensaje} disabled={!salida} />
           {entrada && <button className="clear-dates" onClick={() => seleccionar('')}>Borrar fechas</button>}
         </div>
       </div>
