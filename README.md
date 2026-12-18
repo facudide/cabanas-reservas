@@ -1,8 +1,8 @@
-# Cabañas Reservas
+# Pedacito de Pueblo
 
-Web de reservas para cabañas de alquiler: los clientes ven las cabañas y su disponibilidad y mandan
-una solicitud de reserva; los dueños confirman, cargan las reservas que les llegan por WhatsApp y
-bloquean fechas desde un panel pensado para el celular.
+Web de disponibilidad de las cabañas de *Pedacito de Pueblo*, que tiene dos lugares: el Rancho del río y la
+Chacra. Los clientes ven las cabañas y qué días están libres u ocupados, y para reservar escriben por
+WhatsApp. Los dueños marcan las reservas y bloquean fechas desde un panel pensado para el celular.
 
 - `api/`: Node, Express, MongoDB (Mongoose), Joi
 - `web/`: React, Vite, Redux Toolkit
@@ -13,9 +13,9 @@ están en [AGENTS.md](AGENTS.md).
 
 ## Correr en local
 
-Los pasos se completan cuando estén los esqueletos (tareas 1.1 y 1.2 del roadmap).
-
 ```bash
 cp api/.env.example api/.env   # y completar
 cp web/.env.example web/.env
 ```
+
+Los pasos completos se terminan de escribir cuando esté la conexión real entre el front y la API (tarea 4.1).

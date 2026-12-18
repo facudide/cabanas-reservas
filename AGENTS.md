@@ -1,8 +1,11 @@
 # Cabañas Reservas: guía para agentes (Claude y Codex)
 
-Web de reservas para las cabañas de alquiler de una familia en un pueblo turístico de Uruguay.
-Los clientes reservan desde la web y los dueños gestionan todo desde el celular, incluidas
-las reservas que les llegan por WhatsApp.
+Web de disponibilidad de **Pedacito de Pueblo**, las cabañas de alquiler de una familia en un pueblo
+turístico de Uruguay. Son dos lugares (el Rancho del río y la Chacra), cada uno con sus cabañas.
+
+**La web es una vidriera:** los clientes ven los lugares, las cabañas y qué días están libres u ocupados,
+y para reservar escriben por WhatsApp (un solo número para los dos lugares). **No se reserva ni se
+paga desde la web, y no hay precios.** Los dueños marcan las reservas desde un panel pensado para el celular.
 
 Este archivo lo leen **Codex** (`AGENTS.md`) y **Claude** (`CLAUDE.md` lo importa).
 Si cambiás una convención, cambiala acá y en ningún otro lado.
@@ -10,7 +13,7 @@ Si cambiás una convención, cambiala acá y en ningún otro lado.
 ## Cómo trabajamos en paralelo
 
 - Nunca se commitea directo a `main`: todo entra por pull request y Facu revisa y mergea.
-- Ramas: `claude/<tema>` o `codex/<tema>`, por ejemplo `codex/pagina-cabanas`.
+- Ramas: `claude/<tema>` o `codex/<tema>`, por ejemplo `codex/paginas-publicas`.
 - Cada PR toca **una sola área** (`api/` o `web/`) y una sola tarea de `docs/roadmap.md`.
   Si una tarea necesita tocar las dos, se parte en dos PRs.
 - `docs/api-contract.md` es la fuente de verdad entre front y back. Si hay que cambiarlo,
@@ -21,7 +24,7 @@ Si cambiás una convención, cambiala acá y en ningún otro lado.
 ## Estructura
 
 ```
-api/   Node + Express + Mongoose + Joi (MongoDB Atlas, Cloudinary, email)
+api/   Node + Express + Mongoose + Joi (MongoDB Atlas, Cloudinary)
 web/   React + Vite + Redux Toolkit + React Router + react-hook-form
 docs/  contrato de la API, roadmap y diseño
 ```
@@ -35,7 +38,8 @@ docs/  contrato de la API, roadmap y diseño
 
 ## Backend (`api/`)
 
-Estructura `src/v1/`: routes -> middlewares -> controllers -> services -> models.
+Estructura `src/v1/`: routes -> middlewares -> controllers -> services -> models. Los modelos son
+`Lugar`, `Cabana` y `Reserva`.
 Los validators Joi van en `src/v1/validators/`.
 
 **Services**: tienen la lógica y tiran errores así, sin clases ni helpers:
@@ -60,9 +64,10 @@ throw error;
 - El orden es: limiter (si aplica), `authorizeRoles(["admin"])`, `validateBodyMiddleware(schema)` y por último el controller.
 - Las rutas públicas van antes de `authenticateToken`.
 
-**Validators Joi**: un schema exportado por caso (`crearReservaSchema`, `loginSchema`...), con `.messages({...})` en español para cada regla.
+**Validators Joi**: un schema exportado por caso (`crearReservaAdminSchema`, `loginSchema`...), con `.messages({...})` en español para cada regla.
 
 **Rate limit**: los limiters van en `rateLimiter.middleware.js`, que tiene `authLimiter`, `reservaLimiter` y `uploadLimiter`.
+(`reservaLimiter` queda para los endpoints públicos de disponibilidad.)
 
 **Config**: los secretos siempre por `process.env`, y cada variable nueva va también a `api/.env.example`.
 
@@ -70,17 +75,20 @@ throw error;
 
 1. **Fechas**: `desde` es el día de entrada y `hasta` el de salida. La noche de `hasta` no se cuenta,
    así que una reserva puede salir el mismo día que entra la siguiente. Se guardan como fecha
-   sin hora (medianoche UTC).
+   sin hora (medianoche UTC) y se validan como días reales del calendario (no existe el 31 de febrero).
 2. **Solapamiento**: una reserva choca con otra de la misma cabaña si
    `nueva.desde < existente.hasta && nueva.hasta > existente.desde`.
-   Bloquean fechas las reservas en estado `pendiente` o `confirmada` y los bloqueos (`tipo: "bloqueo"`).
-   Las `cancelada` y `rechazada` no bloquean.
-3. **Doble reserva**: el chequeo y la creación van **dentro de una transacción de Mongo** que además
-   actualiza un campo de la cabaña (`reservasVersion`). Así dos solicitudes simultáneas para la misma
-   cabaña no pasan las dos. No alcanza con validar en el front.
-4. **Datos de clientes**: los endpoints públicos nunca devuelven nombres, teléfonos ni emails de otras
-   reservas. La disponibilidad solo devuelve rangos ocupados.
-5. **Avisos**: si falla el envío de un email o WhatsApp, la reserva igual se guarda; el error se loguea.
+   Bloquean fechas las reservas y los bloqueos con `estado: "activa"`. Las `cancelada` no bloquean.
+   Esta lógica vive en un solo service y la usan tanto `POST` como `PATCH` de reservas.
+3. **Doble carga**: dos dueños pueden cargar fechas a la vez. El chequeo y la creación van **dentro de una
+   transacción de Mongo** que además actualiza un campo de la cabaña (`reservasVersion`), así dos pedidos
+   simultáneos para la misma cabaña no pasan los dos. No alcanza con validar en el front.
+4. **Datos de clientes**: los endpoints públicos nunca devuelven nombres, teléfonos ni notas de las
+   reservas. La disponibilidad solo devuelve rangos ocupados, ya unidos, sin distinguir reserva de bloqueo.
+5. **Sin precios ni reserva online**: no se agregan campos de precio, pago, seña ni formularios de reserva
+   para el público. Si el cliente quiere reservar, el botón abre WhatsApp.
+6. **WhatsApp**: el front arma el link `https://wa.me/<VITE_WHATSAPP_NUMBER>?text=<mensaje>` con la cabaña,
+   el lugar y las fechas elegidas. El número es uno solo, sale de la variable de entorno y no de la API.
 
 ## Frontend (`web/`)
 

@@ -2,6 +2,10 @@
 
 Base: `/api/v1`. Todo es JSON.
 
+**Cómo funciona el producto:** la web es una vidriera. Los clientes ven los lugares, las cabañas y
+qué días están libres u ocupados, y para reservar escriben por WhatsApp. **Nadie reserva desde la web.**
+Los dueños marcan las reservas desde el panel de admin. No hay precios.
+
 **Convenciones**
 - Los errores responden `{ message }` con el status que corresponda: 400 validación, 401 sin token,
   403 sin permiso, 404 no existe, 409 fechas ocupadas, 429 demasiadas solicitudes.
@@ -10,86 +14,91 @@ Base: `/api/v1`. Todo es JSON.
 - Los listados paginados reciben `?page=1&limit=20` (`limit` máximo 50) y devuelven
   `{ message, items, totalPages, currentPage }`.
 - Las rutas marcadas **[admin]** llevan el header `Authorization: Bearer <token>` y el rol `admin`.
+- El número de WhatsApp de contacto **no** viene de la API: el front lo toma de `VITE_WHATSAPP_NUMBER`.
 
 ---
 
 ## Modelos
 
+### Lugar
+Pedacito de Pueblo se divide en dos lugares: el Rancho del río y la Chacra.
+```json
+{
+  "id": "665a...",
+  "slug": "rancho-del-rio",
+  "nombre": "Rancho del río",
+  "descripcionCorta": "Cabañas a orillas del río",
+  "descripcion": "Texto largo...",
+  "ubicacion": "Texto libre con cómo llegar",
+  "fotos": [{ "id": "f1", "url": "https://res.cloudinary.com/...", "alt": "El río al atardecer", "orden": 0 }],
+  "orden": 0,
+  "activo": true
+}
+```
+
 ### Cabaña
+Pertenece a un lugar. **No tiene precio.**
 ```json
 {
   "id": "665f...",
-  "slug": "rancho-del-arroyo",
-  "nombre": "Rancho del Arroyo",
-  "descripcionCorta": "Para 4, a 200 m de la playa",
+  "slug": "cabana-del-sauce",
+  "lugar": { "id": "665a...", "slug": "rancho-del-rio", "nombre": "Rancho del río" },
+  "nombre": "Cabaña del Sauce",
+  "descripcionCorta": "Para 4, frente al río",
   "descripcion": "Texto largo...",
   "capacidad": 4,
   "dormitorios": 2,
   "banos": 1,
-  "precioNoche": 3500,
-  "moneda": "UYU",
-  "servicios": ["wifi", "parrillero", "aire acondicionado", "cochera"],
-  "fotos": [{ "id": "f1", "url": "https://res.cloudinary.com/...", "alt": "Fachada al atardecer", "orden": 0 }],
+  "servicios": ["wifi", "parrillero", "aire acondicionado"],
+  "fotos": [{ "id": "f1", "url": "https://res.cloudinary.com/...", "alt": "Frente de la cabaña", "orden": 0 }],
   "activa": true
 }
 ```
+El `slug` de la cabaña es único en toda la web.
 
 ### Reserva
+Solo la cargan los dueños. Una reserva ocupa las noches de `desde` a `hasta` (sin contar `hasta`).
 ```json
 {
   "id": "6660...",
-  "codigo": "RA-7K3P",
-  "cabana": { "id": "665f...", "nombre": "Rancho del Arroyo", "slug": "rancho-del-arroyo" },
+  "cabana": { "id": "665f...", "nombre": "Cabaña del Sauce", "slug": "cabana-del-sauce", "lugar": "Rancho del río" },
   "tipo": "reserva",
   "desde": "2027-01-10",
   "hasta": "2027-01-14",
   "noches": 4,
+  "estado": "activa",
+  "cliente": { "nombre": "Ana Pérez", "telefono": "+59899123456" },
   "huespedes": 3,
-  "cliente": { "nombre": "Ana Pérez", "telefono": "+59899123456", "email": "ana@mail.com" },
-  "origen": "web",
-  "estado": "pendiente",
-  "precioTotal": 14000,
   "notas": "Llegan tarde, tipo 22 h",
   "createdAt": "2026-12-16T18:00:00.000Z"
 }
 ```
-- `tipo`: `"reserva"` o `"bloqueo"`. Un bloqueo (mantenimiento, uso propio) no tiene cliente.
-- `origen`: `"web"`, `"whatsapp"`, `"telefono"` o `"otro"`.
-- `estado`: `"pendiente"`, `"confirmada"`, `"rechazada"` o `"cancelada"`.
+- `tipo`: `"reserva"` (de un cliente) o `"bloqueo"` (mantenimiento, uso propio: sin cliente).
+- `estado`: `"activa"` o `"cancelada"`. Una cancelada libera las fechas.
+- `cliente` (con `nombre` y `telefono`) y `huespedes` son opcionales: a veces los dueños solo quieren marcar el día.
 
 ---
 
 ## Público
 
-### `GET /cabanas`
-Cabañas activas, ordenadas por `nombre`.
-→ `200 { message, items: [Cabaña] }`
+### `GET /lugares`
+Lugares activos, ordenados por `orden`. No incluye las cabañas.
+→ `200 { message, items: [Lugar] }`
+
+### `GET /lugares/:slug`
+El lugar con sus cabañas activas (ordenadas por `nombre`).
+→ `200 { message, lugar: Lugar, cabanas: [Cabaña] }` · `404` si no existe o no está activo.
 
 ### `GET /cabanas/:slug`
 → `200 { message, cabana: Cabaña }` · `404` si no existe o no está activa.
 
 ### `GET /cabanas/:id/disponibilidad?desde=YYYY-MM-DD&hasta=YYYY-MM-DD`
-Rangos ocupados entre esas fechas (máximo 12 meses). No devuelve datos de clientes.
+Rangos ocupados que tocan esa ventana (máximo 12 meses). **Nunca devuelve datos de clientes**:
+solo fechas. Une en un solo rango las reservas y bloqueos activos, para que el calendario no
+muestre de qué se trata.
 → `200 { message, ocupado: [{ "desde": "2027-01-10", "hasta": "2027-01-14" }] }`
 
-### `POST /reservas`  · limiter: `reservaLimiter`
-Crea una **solicitud** (`estado: "pendiente"`, `origen: "web"`) y avisa a los dueños.
-```json
-{
-  "cabanaId": "665f...",
-  "desde": "2027-01-10",
-  "hasta": "2027-01-14",
-  "huespedes": 3,
-  "cliente": { "nombre": "Ana Pérez", "telefono": "+59899123456", "email": "ana@mail.com" },
-  "notas": "opcional, máx. 500"
-}
-```
-Reglas: `desde` desde hoy en adelante, `hasta > desde`, `huespedes` entre 1 y la `capacidad`.
-→ `201 { message, reserva: { codigo, cabana, desde, hasta, noches, precioTotal, estado } }`
-· `409 { message: "Esas fechas ya no están disponibles" }`
-
-> **A definir con los dueños:** si se cobra una seña online (por ejemplo con Mercado Pago) y
-> cuánto dura una solicitud `pendiente` sin confirmar antes de liberar las fechas.
+> `GET /cabanas` (listado plano) existe desde la tarea 2.1; el front usa `GET /lugares/:slug`.
 
 ---
 
@@ -105,44 +114,53 @@ Reglas: `desde` desde hoy en adelante, `hasta > desde`, `huespedes` entre 1 y la
 
 ## Admin: reservas
 
-### `GET /admin/reservas?estado=&cabanaId=&desde=&hasta=&page=&limit=`  [admin]
+### `GET /admin/reservas?cabanaId=&lugarId=&estado=&desde=&hasta=&page=&limit=`  [admin]
 Paginado y ordenado por `desde`, de la más próxima a la más lejana. Incluye datos del cliente.
+Por defecto trae solo las `activa`.
 
 ### `GET /admin/reservas/:id`  [admin]
 → `200 { message, reserva: Reserva }`
 
 ### `POST /admin/reservas`  [admin]
-Carga manual, por ejemplo de una reserva que llegó por WhatsApp. Se crea directo como `confirmada`.
-Mismo body que `POST /reservas` más `origen` (`whatsapp` | `telefono` | `otro`); `email` es opcional.
-También sirve para bloquear fechas: `{ "tipo": "bloqueo", "cabanaId", "desde", "hasta", "notas" }`.
-→ `201 { message, reserva }` · `409` si choca.
-
-### `PATCH /admin/reservas/:id/confirmar`  [admin]
-De `pendiente` a `confirmada`.
-
-### `PATCH /admin/reservas/:id/rechazar`  [admin]
-De `pendiente` a `rechazada`. Body opcional: `{ "motivo": "..." }`.
-
-### `PATCH /admin/reservas/:id/cancelar`  [admin]
-De `pendiente` o `confirmada` a `cancelada`. Libera las fechas.
+Marca una reserva o un bloqueo.
+```json
+{
+  "tipo": "reserva",
+  "cabanaId": "665f...",
+  "desde": "2027-01-10",
+  "hasta": "2027-01-14",
+  "cliente": { "nombre": "Ana Pérez", "telefono": "+59899123456" },
+  "huespedes": 3,
+  "notas": "opcional, máx. 500"
+}
+```
+Reglas: `hasta > desde`, `cliente` y `huespedes` opcionales (sin `cliente` en un `bloqueo`).
+→ `201 { message, reserva }` · `409 { message: "Esas fechas ya están ocupadas" }`
 
 ### `PATCH /admin/reservas/:id`  [admin]
-Edita fechas, huéspedes, datos del cliente o notas. Si cambian las fechas, vuelve a validar el solapamiento (`409`).
+Edita fechas, cliente, huéspedes o notas. Si cambian las fechas, vuelve a validar el solapamiento (`409`).
+→ `200 { message, reserva }`
 
-Todas responden `200 { message, reserva }`. Un cambio de estado que no corresponde responde `400`.
+### `PATCH /admin/reservas/:id/cancelar`  [admin]
+De `activa` a `cancelada`; libera las fechas. Cancelar una ya cancelada responde `400`.
+→ `200 { message, reserva }`
 
 ---
 
-## Admin: cabañas
+## Admin: lugares y cabañas
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| `GET` | `/admin/cabanas` | Lista todas, activas e inactivas |
-| `POST` | `/admin/cabanas` | Crea una cabaña |
+| `GET` | `/admin/lugares` | Lista todos, activos e inactivos |
+| `PATCH` | `/admin/lugares/:id` | Edita textos u orden, o lo activa/desactiva (`activo`) |
+| `POST` | `/admin/lugares/:id/fotos` | Sube fotos (ver abajo) |
+| `GET` | `/admin/cabanas?lugarId=` | Lista todas, activas e inactivas |
+| `POST` | `/admin/cabanas` | Crea una cabaña (`lugarId` obligatorio) |
 | `PATCH` | `/admin/cabanas/:id` | Edita datos o la activa/desactiva (`activa`) |
-| `POST` | `/admin/cabanas/:id/fotos` | Sube fotos (multipart, campo `fotos`, máx. 10, JPG/PNG/WebP de hasta 8 MB) · `uploadLimiter` |
+| `POST` | `/admin/cabanas/:id/fotos` | Sube fotos (ver abajo) |
 | `PATCH` | `/admin/cabanas/:id/fotos/orden` | `{ "orden": ["f3", "f1", "f2"] }` |
 | `DELETE` | `/admin/cabanas/:id/fotos/:fotoId` | Borra la foto, también de Cloudinary |
 
-Todas son [admin] y responden `{ message, cabana }`. Las cabañas no se borran: se desactivan,
-para no perder el historial de reservas.
+**Fotos:** multipart, campo `fotos`, máx. 10 por pedido, JPG/PNG/WebP de hasta 8 MB · `uploadLimiter`.
+Todas son [admin] y responden `{ message, lugar }` o `{ message, cabana }`. Los lugares y las cabañas no
+se borran: se desactivan, para no perder el historial de reservas.
