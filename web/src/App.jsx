@@ -1,17 +1,12 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
-import Container from './components/Container'
-import ProtectedRouteHOC from './components/ProtectedRouteHOC'
 import PublicLayout from './components/PublicLayout'
 import Home from './pages/Home'
 import Lugar from './pages/Lugar'
 import Cabana from './pages/Cabana'
 import NotFound from './pages/NotFound'
 
-function Admin() {
-  return <h1>Administración</h1>
-}
-
-const ProtectedAdmin = ProtectedRouteHOC(Admin, ['admin'])
+const Admin = lazy(() => import('./admin/Admin'))
 
 export default function App() {
   return (
@@ -23,10 +18,11 @@ export default function App() {
           <Route path="/cabanas/:slug" element={<Cabana />} />
           <Route path="*" element={<NotFound />} />
         </Route>
-        <Route path="/admin/login" element={<h1>Iniciá sesión</h1>} />
-        <Route element={<Container />}>
-          <Route path="/admin" element={<ProtectedAdmin />} />
-        </Route>
+        <Route path="/admin/*" element={
+          <Suspense fallback={<p role="status">Cargando panel…</p>}>
+            <Admin />
+          </Suspense>
+        } />
       </Routes>
     </main>
   )

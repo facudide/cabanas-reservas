@@ -1,0 +1,266 @@
+.admin {
+  min-height: 100dvh;
+  color: var(--color-tinta);
+  background: var(--color-fondo);
+  font: 400 1rem/1.5 var(--fuente-texto);
+  overflow-wrap: anywhere;
+}
+
+.admin-content {
+  width: min(100% - 32px, 34rem);
+  margin: auto;
+  padding-block: var(--espacio-2) calc(96px + env(safe-area-inset-bottom));
+}
+
+.admin :is(h1, h2, h3, p) {
+  margin: 0;
+}
+
+.admin h1,
+.admin h2 {
+  font: 500 2.5rem/1.1 var(--fuente-titulo);
+}
+
+.admin h2 {
+  font-size: 2rem;
+}
+
+.admin :focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 3px;
+}
+
+.admin a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.admin :is(button, .action, input, select, textarea) {
+  min-height: 48px;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--color-libre);
+  border: 1px solid var(--color-libre-borde);
+  border-radius: var(--radio-dia);
+  padding: 12px var(--espacio-2);
+}
+
+.admin :is(button, .action) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+  font-weight: 600;
+  border-radius: var(--radio-boton);
+  border: none;
+}
+
+.admin button:disabled {
+  cursor: default;
+}
+
+.admin button:disabled:not(.calendar-days button) {
+  opacity: 0.6;
+}
+
+.admin .secondary,
+.admin .round {
+  background: var(--color-libre);
+  color: var(--color-acento);
+  border: 1px solid var(--color-libre-borde);
+}
+
+.admin .dark {
+  background: var(--color-tinta);
+}
+
+.admin .plain,
+.admin .back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0;
+  background: transparent;
+  color: var(--color-acento);
+  font-weight: 600;
+  width: fit-content;
+  min-width: 48px;
+}
+
+.admin .stack,
+.admin form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-2);
+}
+
+.admin label {
+  display: block;
+  font-weight: 500;
+}
+
+.admin :is(input, select, textarea) {
+  margin-top: var(--espacio-1);
+  font-weight: 400;
+}
+
+.admin [role="alert"] {
+  color: var(--color-acento);
+  font-weight: 600;
+  margin-top: var(--espacio-1);
+}
+
+.admin-panel {
+  color: inherit;
+  background: var(--color-panel);
+  border: none;
+  padding: var(--espacio-3);
+  border-radius: var(--radio-bloque);
+}
+
+.admin dialog {
+  width: min(100% - 32px, 28rem);
+}
+
+.admin dialog::backdrop {
+  background: var(--color-velo);
+}
+
+.admin-login {
+  max-width: 26rem;
+  margin: 8vh auto;
+}
+
+.admin-brand,
+.admin-header a {
+  font: 600 1.5rem/1.1 var(--fuente-titulo);
+  letter-spacing: 0.02em;
+}
+
+.admin .admin-brand {
+  text-align: center;
+  margin-bottom: var(--espacio-4);
+}
+
+.admin .eyebrow {
+  color: var(--color-acento);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.admin-login h1 {
+  margin-block: var(--espacio-1) var(--espacio-3);
+}
+
+.admin-header,
+.admin-row,
+.admin-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.admin-header {
+  padding-bottom: var(--espacio-1);
+  border-bottom: 1px solid var(--color-libre-borde);
+  margin-bottom: var(--espacio-3);
+}
+
+.admin-nav {
+  position: fixed;
+  inset: auto 0 0;
+  background: var(--color-libre);
+  border-top: 1px solid var(--color-libre-borde);
+  padding: var(--espacio-1) var(--espacio-2) calc(8px + env(safe-area-inset-bottom));
+  justify-content: center;
+  gap: 0;
+  z-index: 1;
+}
+
+.admin-nav a {
+  flex: 1;
+  max-width: 9rem;
+  padding: 12px 0;
+  text-align: center;
+  font-weight: 600;
+  border-radius: var(--radio-boton);
+}
+
+.admin-nav .active {
+  color: var(--color-sobre-acento);
+  background: var(--color-acento);
+}
+
+.admin-row {
+  padding: var(--espacio-2);
+  background: var(--color-libre);
+  border-radius: var(--radio-dia);
+  min-height: 48px;
+}
+
+.admin-row strong {
+  display: block;
+  font-weight: 600;
+}
+
+.admin-row span span {
+  font-size: 0.875rem;
+  color: var(--color-texto-suave);
+}
+
+.admin .notes {
+  white-space: pre-line;
+}
+
+.admin .month {
+  padding: var(--espacio-2) var(--espacio-1);
+}
+
+.admin .round {
+  width: 48px;
+  font-size: 1.25rem;
+}
+
+.admin .calendar-days {
+  margin-inline: 0;
+  gap: 4px 2px;
+}
+
+.admin .calendar-days button {
+  padding: 0;
+  font-weight: 500;
+  border-radius: var(--radio-dia);
+  background: var(--color-libre);
+  color: var(--color-tinta);
+  border: 1px solid var(--color-libre-borde);
+}
+
+.admin .calendar-days button.occupied {
+  color: var(--color-ocupado-texto);
+  background: var(--color-ocupado);
+}
+
+.admin .calendar-days button.endpoint,
+.admin .calendar-key .reserved::before {
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+}
+
+.admin .month .calendar-days button:disabled {
+  background: var(--color-libre);
+  color: var(--color-tinta);
+}
+
+.admin .calendar-days .endpoint::after {
+  content: '';
+  position: absolute;
+  margin-top: 30px;
+  width: 12px;
+  border-bottom: 2px solid currentColor;
+}

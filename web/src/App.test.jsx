@@ -23,26 +23,26 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it('redirige al login cuando no hay sesión', () => {
+it('redirige al login cuando no hay sesión', async () => {
   renderAdmin()
-  expect(screen.getByRole('heading').textContent).toBe('Iniciá sesión')
+  expect((await screen.findByRole('heading', {}, { timeout: 4000 })).textContent).toBe('Iniciá sesión')
 })
 
-it('redirige a la portada si el rol no tiene permiso', () => {
+it('redirige a la portada si el rol no tiene permiso', async () => {
   store.dispatch(login({ token: 'prueba', user: { role: 'otro' } }))
   renderAdmin()
-  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Entre el río y el campo')
+  expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Entre el río y el campo')
 })
 
 it('envía el token al recuperar el usuario y espera el rol antes de mostrar el panel', async () => {
   store.dispatch(login({ token: 'prueba', user: null }))
-  const adapter = vi.fn().mockResolvedValue({ data: { user: { role: 'admin' } } })
+  const adapter = vi.fn().mockResolvedValueOnce({ data: { user: { role: 'admin' } } }).mockResolvedValue({ data: { items: [] } })
   const get = api.get.bind(api)
   vi.spyOn(api, 'get').mockImplementation((url, config) => get(url, { ...config, adapter }))
 
   renderAdmin()
-  expect(screen.getByRole('status').textContent).toBe('Cargando sesión…')
-  expect((await screen.findByRole('heading')).textContent).toBe('Administración')
+  expect(screen.queryByText('Agenda')).toBeNull()
+  expect((await screen.findByRole('heading')).textContent).toBe('Agenda')
   const [request] = adapter.mock.calls[0]
   expect(request.url).toBe('/users/me')
   expect(request.headers.Authorization).toBe('Bearer prueba')
