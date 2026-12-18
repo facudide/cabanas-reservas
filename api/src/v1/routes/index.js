@@ -3,6 +3,7 @@ const lugarRoutes = require("./lugar.routes");
 const cabanaRoutes = require("./cabana.routes");
 const authRoutes = require("./auth.routes");
 const userRoutes = require("./user.routes");
+const reservaRoutes = require("./reserva.routes");
 
 const router = express.Router({ mergeParams: true });
 
@@ -18,5 +19,6 @@ router.use("/auth", authRoutes);
 
 // Rutas con sesión (cada una pide el token en su router)
 router.use("/users", userRoutes);
+router.use("/admin/reservas", reservaRoutes);
 
 module.exports = router;

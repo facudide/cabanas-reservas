@@ -35,7 +35,7 @@ Estados: ⬜ libre · 🟡 en curso · ✅ mergeada
 | # | Tarea | Área | Quién | Estado |
 |---|---|---|---|---|
 | 3.1 | Login, `GET /users/me`, script para crear los usuarios admin | api | Claude | 🟡 |
-| 3.2 | Endpoints `/admin/reservas` (listar, marcar reserva o bloqueo con transacción, editar, cancelar) | api | Claude | ⬜ |
+| 3.2 | Endpoints `/admin/reservas` (listar, marcar reserva o bloqueo con transacción, editar, cancelar) | api | Claude | 🟡 |
 | 3.3 | Endpoints `/admin/lugares` y `/admin/cabanas` y subida de fotos a Cloudinary | api | Claude | ⬜ |
 | 3.4 | Panel admin mobile: login, agenda por cabaña, detalle y cancelar | web | Codex | ⬜ |
 | 3.5 | Panel admin: "Marcar reserva", bloqueo de fechas y gestión de lugares, cabañas y fotos | web | Codex | ⬜ |
