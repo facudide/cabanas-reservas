@@ -12,9 +12,11 @@ jest.mock("cloudinary", () => ({
     uploader: { upload_stream: jest.fn(), destroy: jest.fn() },
   },
 }));
+jest.mock("../src/v1/services/deploy.service");
 jest.mock("../src/v1/models/lugar.model");
 jest.mock("../src/v1/models/cabana.model");
 const { v2: cloudinary } = require("cloudinary");
+const deployService = require("../src/v1/services/deploy.service");
 const Lugar = require("../src/v1/models/lugar.model");
 const Cabana = require("../src/v1/models/cabana.model");
 const app = require("../src/app");
@@ -271,6 +273,33 @@ describe("cabañas del admin", () => {
     expect(doc.lugarId).toBeUndefined();
     expect(doc.slug).toBe("cabana-del-sauce");
     expect(doc.save).toHaveBeenCalled();
+  });
+});
+
+describe("aviso a Vercel", () => {
+  it("avisa al editar un lugar, al crear una cabaña y al borrar una foto, pero no al listar", async () => {
+    Lugar.find.mockReturnValue(consulta([]));
+    Lugar.findById.mockResolvedValue(docConFotos());
+    Lugar.exists.mockResolvedValue(null);
+    Lugar.create.mockImplementation(async (datos) => datos);
+    Cabana.findById.mockImplementation(() => consulta(docConFotos()));
+
+    await request(app).get("/api/v1/admin/lugares").set("Authorization", admin);
+    expect(deployService.avisarCambio).not.toHaveBeenCalled();
+
+    await request(app).post("/api/v1/admin/lugares").set("Authorization", admin).send({ nombre: "La Chacra" });
+    await request(app).patch(`/api/v1/admin/lugares/${LUGAR_ID}`).set("Authorization", admin).send({ orden: 1 });
+    await request(app).delete(`/api/v1/admin/cabanas/${CABANA_ID}/fotos/f1`).set("Authorization", admin);
+    expect(deployService.avisarCambio).toHaveBeenCalledTimes(3);
+  });
+
+  it("no avisa si el cambio falla", async () => {
+    Lugar.findById.mockResolvedValue(null);
+
+    const res = await request(app).patch(`/api/v1/admin/lugares/${LUGAR_ID}`).set("Authorization", admin).send({ orden: 1 });
+
+    expect(res.status).toBe(404);
+    expect(deployService.avisarCambio).not.toHaveBeenCalled();
   });
 });
 
