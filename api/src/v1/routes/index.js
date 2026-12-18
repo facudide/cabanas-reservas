@@ -4,6 +4,8 @@ const cabanaRoutes = require("./cabana.routes");
 const authRoutes = require("./auth.routes");
 const userRoutes = require("./user.routes");
 const reservaRoutes = require("./reserva.routes");
+const lugarAdminRoutes = require("./lugarAdmin.routes");
+const cabanaAdminRoutes = require("./cabanaAdmin.routes");
 
 const router = express.Router({ mergeParams: true });
 
@@ -20,5 +22,7 @@ router.use("/auth", authRoutes);
 // Rutas con sesión (cada una pide el token en su router)
 router.use("/users", userRoutes);
 router.use("/admin/reservas", reservaRoutes);
+router.use("/admin/lugares", lugarAdminRoutes);
+router.use("/admin/cabanas", cabanaAdminRoutes);
 
 module.exports = router;
