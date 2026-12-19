@@ -14,7 +14,7 @@ Estados: ⬜ libre · 🟡 en curso · ✅ mergeada
 |---|---|---|---|---|
 | 0.1 | AGENTS.md, contrato de la API, roadmap, `.gitignore`, `.env.example` | docs | Claude | ✅ |
 | 0.2 | Reorientar docs al alcance nuevo (lugares, sin precios, solo WhatsApp) | docs | Claude | ✅ |
-| 0.3 | `docs/DESIGN.md`: paleta, tipografías, espaciados y componentes, a partir de la maqueta aprobada | docs | Claude | 🟡 |
+| 0.3 | `docs/DESIGN.md`: paleta, tipografías, espaciados y componentes, a partir de la maqueta aprobada | docs | Claude | ✅ |
 
 ## Bloque 1: esqueletos
 | # | Tarea | Área | Quién | Estado |
@@ -34,7 +34,7 @@ Estados: ⬜ libre · 🟡 en curso · ✅ mergeada
 ## Bloque 3: admin (en paralelo)
 | # | Tarea | Área | Quién | Estado |
 |---|---|---|---|---|
-| 3.1 | Login, `GET /users/me`, script para crear los usuarios admin | api | Claude | 🟡 |
+| 3.1 | Login, `GET /users/me`, script para crear los usuarios admin | api | Claude | ✅ |
 | 3.2 | Endpoints `/admin/reservas` (listar, marcar reserva o bloqueo con transacción, editar, cancelar) | api | Claude | ✅ |
 | 3.3 | Endpoints `/admin/lugares` y `/admin/cabanas` y subida de fotos a Cloudinary | api | Claude | ✅ |
 | 3.4 | Panel admin mobile: login, agenda por cabaña, detalle y cancelar | web | Codex | 🟡 |
@@ -46,7 +46,7 @@ Estados: ⬜ libre · 🟡 en curso · ✅ mergeada
 |---|---|---|---|---|
 | 4.1 | Conectar el front a la API real, sacar los mocks y probar todo el flujo | web | Codex | ⬜ |
 | 4.2 | SEO y velocidad: prerender de las páginas públicas, título y descripción por página, JSON-LD, `sitemap.xml`, `robots.txt` e imágenes optimizadas (ver `AGENTS.md`) | web | Codex | ⬜ |
-| 4.3 | Deploy hook: al editar lugares, cabañas o fotos, la API avisa a Vercel para regenerar las páginas | api | Claude | 🟡 |
+| 4.3 | Deploy hook: al editar lugares, cabañas o fotos, la API avisa a Vercel para regenerar las páginas | api | Claude | ✅ |
 | 4.4 | Deploy: Vercel (web), Render (api), Atlas y dominio | — | Facu | ⬜ |
 | 4.5 | Google Business Profile de Pedacito de Pueblo (lo crean los dueños) y alta en Google Search Console | — | Facu y los dueños | ⬜ |
 
