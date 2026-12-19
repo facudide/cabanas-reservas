@@ -29,6 +29,7 @@ it('redirige al login cuando no hay sesión', async () => {
 })
 
 it('redirige a la portada si el rol no tiene permiso', async () => {
+  vi.spyOn(api, 'get').mockResolvedValue({ data: { items: [] } })
   store.dispatch(login({ token: 'prueba', user: { role: 'otro' } }))
   renderAdmin()
   expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Entre el río y el campo')
