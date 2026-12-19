@@ -5,7 +5,7 @@ export default function LoadState({ error, retry }) {
   return (
     <div className="stack">
       <ErrorAlert message={error} />
-      <button onClick={retry}>Reintentar</button>
+      <button type="button" onClick={retry}>Reintentar</button>
     </div>
   )
 }

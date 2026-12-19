@@ -189,6 +189,10 @@
   padding: 12px 0;
   text-align: center;
   font-weight: 600;
+  font-size: 0.875rem;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
   border-radius: var(--radio-boton);
 }
 
@@ -252,7 +256,7 @@
   color: var(--color-sobre-acento);
 }
 
-.admin .month .calendar-days button:disabled {
+.admin .month > .calendar-days button:disabled {
   background: var(--color-libre);
   color: var(--color-tinta);
 }
@@ -263,4 +267,48 @@
   margin-top: 30px;
   width: 12px;
   border-bottom: 2px solid currentColor;
+}
+
+.admin textarea {
+  display: block;
+  resize: vertical;
+}
+
+.admin .calendar-days button.checkout {
+  border: 2px solid var(--color-acento);
+}
+
+.admin .calendar-days button[aria-pressed="true"]:not(.endpoint) {
+  background: color-mix(in srgb, var(--color-acento) 18%, var(--color-panel));
+}
+
+.admin .calendar-days button:disabled:not(.occupied, .endpoint) {
+  opacity: 0.5;
+}
+
+.admin .range-summary {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radio-foto);
+}
+
+.admin .confirm-photo {
+  display: block;
+  width: 100%;
+  height: 28dvh;
+  object-fit: contain;
+  margin-bottom: var(--espacio-2);
+}
+
+html:has(.admin) {
+  scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
 }

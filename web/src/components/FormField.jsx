@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-export default function FormField({ label, registration, error, id, ...props }) {
+export default function FormField({ label, registration, error, id, as: Field = 'input', ...props }) {
   const generatedId = useId()
   const fieldId = id ?? generatedId
   const errorId = `${fieldId}-error`
@@ -8,7 +8,7 @@ export default function FormField({ label, registration, error, id, ...props }) 
   return (
     <div>
       <label htmlFor={fieldId}>{label}</label>
-      <input
+      <Field
         {...props}
         {...registration}
         id={fieldId}
