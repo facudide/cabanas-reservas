@@ -1,18 +1,30 @@
 import { Link } from 'react-router-dom'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import Availability from '../components/Availability'
 import Card from '../components/Card'
-import { getLugar, getLugares } from '../mocks/catalogo'
-import portada from '../mocks/fotos/portada.webp'
+import Photo from '../components/Photo'
+import PublicLoadState from '../components/PublicLoadState'
+import { api } from '../config/api.config'
+import { getErrorMessage } from '../config/errors'
+import usePublicGet, { usePublicData } from '../hooks/usePublicData'
 
 function Disponibilidad({ lugares }) {
   const [id, setId] = useState('')
-  const grupos = lugares.map(({ slug }) => getLugar(slug))
+  const cargarGrupos = useCallback((signal) => Promise.allSettled(
+    lugares.map(({ slug }) => api.get(`/lugares/${encodeURIComponent(slug)}`, { signal })),
+  ), [lugares])
+  const consulta = usePublicData(cargarGrupos)
+  const grupos = []
+  const errores = []
+  consulta.data?.forEach((result, index) => {
+    if (result.status === 'fulfilled') grupos.push(result.value.data)
+    else errores.push(`${lugares[index].nombre}: ${getErrorMessage(result.reason)}`)
+  })
   const cabanas = grupos.flatMap((grupo) => grupo.cabanas)
   const cabana = cabanas.find((item) => item.id === id) ?? cabanas[0]
 
   return (
-    <section className="wrap section" id="disponibilidad" tabIndex={-1}>
+    <>
       <div className="availability-heading">
         <div>
           <p className="eyebrow">Elegí tus fechas</p>
@@ -20,7 +32,7 @@ function Disponibilidad({ lugares }) {
         </div>
         {cabana && (
           <select aria-label="Elegí una cabaña" value={cabana.id} onChange={(event) => setId(event.target.value)}>
-            {grupos.map(({ lugar, cabanas }) => (
+            {grupos.filter((grupo) => grupo.cabanas.length).map(({ lugar, cabanas }) => (
               <optgroup key={lugar.id} label={lugar.nombre}>
                 {cabanas.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}
               </optgroup>
@@ -28,19 +40,24 @@ function Disponibilidad({ lugares }) {
           </select>
         )}
       </div>
-      {cabana ? <Availability key={cabana.id} cabana={cabana} /> : <p>Todavía no hay cabañas publicadas.</p>}
-    </section>
+      {!consulta.data && <PublicLoadState {...consulta}>Cargando cabañas…</PublicLoadState>}
+      {errores.length > 0 && <PublicLoadState error={errores.join(' ')} retry={consulta.retry} />}
+      {cabana && <Availability key={cabana.id} cabana={cabana} />}
+      {consulta.data && !cabana && !errores.length && <p>Todavía no hay cabañas publicadas.</p>}
+    </>
   )
 }
 
 export default function Home() {
-  const { items } = getLugares()
+  const consulta = usePublicGet('/lugares')
+  const items = consulta.data?.items ?? []
+  const principal = items.find((lugar) => lugar.fotos.length)
+  const portada = principal && [...principal.fotos].sort((a, b) => a.orden - b.orden)[0]
 
   return (
     <>
       <header className="hero block">
-        <img src={portada} width="1600" height="900" fetchPriority="high"
-          alt="Cabaña de madera entre los sauces a orillas del río al atardecer" />
+        {portada && <Photo portada foto={portada} description={principal.nombre} />}
         <div>
           <p className="eyebrow">San Gregorio de Polanco · Uruguay</p>
           <h1>Entre el río y el campo</h1>
@@ -54,13 +71,26 @@ export default function Home() {
       <section className="wrap section" id="lugares" tabIndex={-1} aria-labelledby="places-title">
         <p className="eyebrow">Los lugares</p>
         <h2 id="places-title">Elegí tu lugar</h2>
-        <div className="cards">
-          {items.map((lugar, index) => (
-            <Card key={lugar.id} item={lugar} to={`/lugares/${lugar.slug}`} label={`Lugar 0${index + 1}`} />
-          ))}
-        </div>
+        {!consulta.data && <PublicLoadState {...consulta}>Cargando lugares…</PublicLoadState>}
+        {consulta.data && !items.length && <p>Todavía no hay lugares publicados.</p>}
+        {items.length > 0 && (
+          <div className="cards">
+            {items.map((lugar, index) => (
+              <Card key={lugar.id} item={lugar} to={`/lugares/${lugar.slug}`} label={`Lugar 0${index + 1}`} />
+            ))}
+          </div>
+        )}
       </section>
-      <Disponibilidad lugares={items} />
+      <section className="wrap section" id="disponibilidad" tabIndex={-1}>
+        {items.length > 0 ? <Disponibilidad lugares={items} /> : (
+          <>
+            <h2>Disponibilidad</h2>
+            {!consulta.data && !consulta.error ? <p>Cargando cabañas…</p> : (
+              <p>{consulta.error ? 'No pudimos cargar la disponibilidad.' : 'Todavía no hay cabañas publicadas.'}</p>
+            )}
+          </>
+        )}
+      </section>
       <section className="block section steps" id="como-reservar" tabIndex={-1}>
         <h2>Cómo reservar</h2>
         <ol>

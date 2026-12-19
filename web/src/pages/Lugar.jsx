@@ -1,11 +1,22 @@
 import { Link, useParams } from 'react-router-dom'
 import Card from '../components/Card'
-import { getLugar } from '../mocks/catalogo'
+import PublicLoadState from '../components/PublicLoadState'
+import usePublicGet from '../hooks/usePublicData'
 import NotFound from './NotFound'
 
 export default function Lugar() {
   const { slug } = useParams()
-  const { message, lugar, cabanas } = getLugar(slug)
+  const consulta = usePublicGet(`/lugares/${encodeURIComponent(slug)}`)
+  if (consulta.status === 404) return <NotFound message={consulta.error} />
+  if (!consulta.data) {
+    return (
+      <div className="wrap section">
+        <PublicLoadState {...consulta}>Cargando el lugar…</PublicLoadState>
+      </div>
+    )
+  }
+
+  const { message, lugar, cabanas } = consulta.data
   if (!lugar) return <NotFound message={message} />
 
   return (

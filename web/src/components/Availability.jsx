@@ -1,38 +1,35 @@
-import { useEffect, useState } from 'react'
-import { getErrorMessage } from '../config/errors'
-import { getDisponibilidad } from '../mocks/disponibilidad'
+import { useState } from 'react'
+import usePublicGet from '../hooks/usePublicData'
 import { fechaCorta, fechaISO, hoyEnUruguay, inicioMes } from '../utils/fechas'
 import WhatsAppButton from './WhatsAppButton'
 import Calendar from './Calendar'
-import ErrorAlert from './ErrorAlert'
+import PublicLoadState from './PublicLoadState'
 import './Availability.css'
 
 export default function Availability({ cabana }) {
-  const [disponibilidad, setDisponibilidad] = useState(null)
-  const [serverError, setServerError] = useState('')
-  const [mes, setMes] = useState(() => inicioMes(hoyEnUruguay()))
-  const [entrada, setEntrada] = useState('')
-  const [salida, setSalida] = useState('')
-
-  useEffect(() => {
+  const [ventana] = useState(() => {
     const desde = hoyEnUruguay()
     const hoy = new Date(desde)
     // Un 29 de febrero, la ventana de 12 meses termina el 28 del año siguiente.
     const dia = desde.endsWith('-02-29') ? 28 : hoy.getUTCDate()
     const hasta = fechaISO(hoy.getUTCFullYear() + 1, hoy.getUTCMonth(), dia)
+    return { desde, hasta }
+  })
+  const [mes, setMes] = useState(() => inicioMes(ventana.desde))
+  const [entrada, setEntrada] = useState('')
+  const [salida, setSalida] = useState('')
+  const consulta = usePublicGet(`/cabanas/${encodeURIComponent(cabana.id)}/disponibilidad`, ventana)
 
-    getDisponibilidad(cabana.id, { desde, hasta })
-      .then(({ ocupado }) => setDisponibilidad({ desde, hasta, ocupado }))
-      .catch((error) => setServerError(getErrorMessage(error)))
-  }, [cabana.id])
-
-  if (serverError) return <ErrorAlert message={serverError} />
-  if (!disponibilidad) return <p role="status">Cargando disponibilidad…</p>
+  if (!consulta.data) return <PublicLoadState {...consulta}>Cargando disponibilidad…</PublicLoadState>
+  const { ocupado } = consulta.data
+  if (!Array.isArray(ocupado)) {
+    return <PublicLoadState error="No pudimos consultar las fechas." retry={consulta.retry} />
+  }
 
   // La primera noche ocupada todavía sirve como día de salida.
-  const limiteSalida = disponibilidad.ocupado.reduce((limite, rango) => (
+  const limiteSalida = ocupado.reduce((limite, rango) => (
     rango.desde > entrada && rango.desde < limite ? rango.desde : limite
-  ), disponibilidad.hasta)
+  ), ventana.hasta)
 
   function seleccionar(fecha) {
     if (entrada && !salida && fecha > entrada) {
@@ -52,7 +49,8 @@ export default function Availability({ cabana }) {
       <h3 id="availability-title">{cabana.nombre}</h3>
       <div className="availability-content">
         <Calendar
-          {...disponibilidad}
+          {...ventana}
+          ocupado={ocupado}
           mes={mes}
           onChange={setMes}
           entrada={entrada}
