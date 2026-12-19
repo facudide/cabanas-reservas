@@ -68,7 +68,7 @@ export default function Fotos({ item, base, cabana, onSaved }) {
       <Link className="back-link" to={`${base}/${item.id}`}>← {item.nombre}</Link>
       <h1>Fotos</h1>
       <label>Subir fotos
-        <input type="file" multiple disabled={loading} accept="image/jpeg,image/png,image/webp" onChange={subir} />
+        <input type="file" name="fotos" multiple disabled={loading} accept="image/jpeg,image/png,image/webp" onChange={subir} />
       </label>
       <p>Hasta 10 fotos JPG, PNG o WebP por vez, de hasta 8 MB cada una. La primera es la portada.</p>
       <ErrorAlert message={serverError} />
@@ -96,7 +96,8 @@ export default function Fotos({ item, base, cabana, onSaved }) {
             setBorrar(null)
             cambiar(api.delete(`${path}/${borrar.id}`))
           }}>
-          Se borrará la foto «{borrar.alt}». Esta acción no se puede deshacer.
+          <img className="confirm-photo" alt={borrar.alt} src={borrar.url.replace('/upload/', '/upload/f_auto,q_auto,w_400/')} />
+          Esta acción no se puede deshacer.
         </Confirm>
       )}
     </div>

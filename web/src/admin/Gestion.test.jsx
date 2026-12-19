@@ -5,7 +5,7 @@ import { api } from '../config/api.config'
 import { cabanaSchema, lugarSchema } from '../validators/catalogo'
 import { reservaSchema } from '../validators/reserva'
 import Catalogo, { Nuevo } from './Catalogo'
-import Marcar from './Marcar'
+import Marcar, { EditarReserva } from './Marcar'
 import Fotos from './Fotos'
 
 const lugar = { id: 'l1', nombre: 'Chacra', activo: true, orden: 0, fotos: [] }
@@ -27,7 +27,9 @@ afterEach(() => {
 })
 
 it.each([true, false])('marca fechas y permite corregir un conflicto sin perder los datos (bloqueo %s)', async (bloqueo) => {
-  vi.spyOn(api, 'get').mockResolvedValue({ data: { items: [cabana] } })
+  vi.spyOn(api, 'get').mockImplementation(async (path) => ({
+    data: { items: path === '/admin/cabanas' ? [cabana] : [] },
+  }))
   const post = vi.spyOn(api, 'post').mockRejectedValue({
     response: { status: 409, data: { message: 'Esas fechas ya están ocupadas' } },
   })
@@ -36,8 +38,7 @@ it.each([true, false])('marca fechas y permite corregir un conflicto sin perder 
       <Marcar bloqueo={bloqueo} />
     </MemoryRouter>,
   )
-  await screen.findByLabelText('Salida')
-  cambiar('Salida', '2027-02-05')
+  fireEvent.click(await screen.findByRole('button', { name: '5 de febrero de 2027' }))
   if (bloqueo) {
     expect(screen.queryByLabelText(/Nombre del cliente/)).toBeNull()
   } else {
@@ -47,7 +48,9 @@ it.each([true, false])('marca fechas y permite corregir un conflicto sin perder 
   }
   await guardar(bloqueo ? 'Bloquear fechas' : 'Guardar reserva')
   expect((await screen.findByRole('alert')).textContent).toBe('Esas fechas ya están ocupadas')
-  expect(screen.getByLabelText('Salida').value).toBe('2027-02-05')
+  await screen.findByText('05/02/2027')
+  expect(screen.getByRole('button', { name: bloqueo ? 'Bloquear fechas' : 'Guardar reserva' }).disabled).toBe(true)
+  if (!bloqueo) expect(screen.getByLabelText(/Nombre del cliente/).value).toBe('Ana')
   expect(post).toHaveBeenCalledWith('/admin/reservas', {
     desde: '2027-02-03', hasta: '2027-02-05', cabanaId: 'c1', notas: '',
     ...(bloqueo ? { tipo: 'bloqueo' } : {
@@ -142,4 +145,96 @@ it('reordena todas las fotos con todos sus ids y manda el texto alternativo por 
   await waitFor(() => expect(guardarTexto.disabled).toBe(false))
   fireEvent.click(guardarTexto)
   await waitFor(() => expect(patch).toHaveBeenCalledWith('/admin/cabanas/c1/fotos/a', { alt: 'Fachada' }))
+})
+
+const reserva = {
+  id: 'r1', tipo: 'reserva', estado: 'activa', desde: '2027-01-29', hasta: '2027-02-01',
+  cabana: { id: cabana.id, nombre: cabana.nombre, lugar: lugar.nombre },
+  cliente: { nombre: 'Ana', telefono: '099123456' }, huespedes: 3, notas: 'Llegan tarde',
+}
+
+function editar(actual, items = []) {
+  vi.spyOn(api, 'get').mockImplementation(async (path) => ({
+    data: path === '/admin/reservas/r1' ? { reserva: actual } : { items },
+  }))
+  render(
+    <MemoryRouter initialEntries={['/admin/reservas/r1/editar']}>
+      <Routes>
+        <Route path="/admin/reservas/:id/editar" element={<EditarReserva />} />
+        <Route path="/admin/reservas/:id" element={<p>Detalle actualizado</p>} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+
+it('edita sobre sus propias noches, cruza de mes y admite salir cuando empieza otro bloqueo', async () => {
+  const patch = vi.spyOn(api, 'patch').mockResolvedValue({ data: { reserva } })
+  editar(reserva, [reserva, { id: 'r2', tipo: 'bloqueo', desde: '2027-02-02', hasta: '2027-02-04' }])
+  fireEvent.click(await screen.findByRole('button', { name: '30 de enero de 2027' }))
+  fireEvent.click(screen.getByLabelText('Mes siguiente'))
+  const salida = await screen.findByLabelText('2 de febrero de 2027, solo salida')
+  expect(screen.getByLabelText('Ocupado: 3 de febrero de 2027').disabled).toBe(true)
+  expect(screen.getByLabelText('4 de febrero de 2027').disabled).toBe(true)
+  expect(api.get).toHaveBeenCalledWith(expect.stringContaining('desde=2027-01-30&hasta=2027-03-01'), expect.anything())
+  fireEvent.click(salida)
+  cambiar(/Teléfono/, '098123456')
+  cambiar(/Notas/, '')
+  await guardar('Guardar cambios')
+  await screen.findByText('Detalle actualizado')
+  expect(patch).toHaveBeenCalledWith('/admin/reservas/r1', {
+    desde: '2027-01-30', hasta: '2027-02-02', cliente: { nombre: 'Ana', telefono: '098123456' }, notas: '',
+  })
+})
+
+it('rechaza borrar huéspedes existentes y conserva las notas si hay conflicto al editar', async () => {
+  const patch = vi.spyOn(api, 'patch').mockRejectedValue({
+    response: { status: 409, data: { message: 'Esas fechas ya están ocupadas' } },
+  })
+  editar(reserva)
+  await screen.findByLabelText('Huéspedes')
+  cambiar('Huéspedes', '')
+  await screen.findByText('Ingresá entre 1 y 50 huéspedes.')
+  cambiar('Huéspedes', '4')
+  cambiar(/Notas/, 'Llegan temprano')
+  await guardar('Guardar cambios')
+  await screen.findByText('Esas fechas ya están ocupadas')
+  expect(screen.getByLabelText(/Notas/).value).toBe('Llegan temprano')
+  expect(patch).toHaveBeenCalledWith('/admin/reservas/r1', { huespedes: 4, notas: 'Llegan temprano' })
+})
+
+it('impide editar una reserva cancelada aunque se entre por URL', async () => {
+  editar({ ...reserva, estado: 'cancelada' })
+  await screen.findByRole('alert')
+  expect(screen.queryByText('Guardar cambios')).toBeNull()
+})
+
+it('descarta el rango y actualiza la ocupación al cambiar de cabaña', async () => {
+  vi.spyOn(api, 'get').mockImplementation(async (path) => {
+    if (path === '/admin/cabanas') return { data: { items: [cabana, { ...cabana, id: 'c2' }] } }
+    return { data: { items: path.includes('cabanaId=c2') ? [reserva] : [] } }
+  })
+  render(
+    <MemoryRouter initialEntries={['/?cabanaId=c1&mes=2027-01-01&desde=2027-01-29']}>
+      <Marcar />
+    </MemoryRouter>,
+  )
+  fireEvent.click(await screen.findByLabelText('31 de enero de 2027'))
+  await screen.findByText('31/01/2027')
+  cambiar('Cabaña', 'c2')
+  expect((await screen.findByLabelText('Ocupado: 29 de enero de 2027')).disabled).toBe(true)
+  expect(screen.queryByText('31/01/2027')).toBeNull()
+  expect(screen.getByText('Guardar reserva').disabled).toBe(true)
+})
+
+it('rechaza lotes de más de diez fotos y archivos de más de 8 MB antes de subir', () => {
+  const post = vi.spyOn(api, 'post')
+  render(<MemoryRouter><Fotos item={lugar} base="/admin/lugares" /></MemoryRouter>)
+  const input = screen.getByLabelText('Subir fotos')
+  const foto = new File(['a'], 'foto.png', { type: 'image/png' })
+  fireEvent.change(input, { target: { files: Array(11).fill(foto) } })
+  expect(screen.getByRole('alert').textContent).toContain('10 fotos')
+  const grande = new File([new Uint8Array(8 * 1024 * 1024 + 1)], 'foto.webp', { type: 'image/webp' })
+  fireEvent.change(input, { target: { files: [foto, grande] } })
+  expect(screen.getByRole('alert').textContent).toContain('8 MB')
+  expect(post).not.toHaveBeenCalled()
 })
