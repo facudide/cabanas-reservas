@@ -9,6 +9,7 @@ import LoadState from './LoadState'
 import useAdminData from './useAdminData'
 
 function Detalle({ reserva }) {
+  const { search } = useLocation()
   const [confirm, setConfirm] = useState(false)
   const [loading, setLoading] = useState(false)
   const [serverError, setServerError] = useState('')
@@ -42,9 +43,16 @@ function Detalle({ reserva }) {
       {cancelada ? (
         <p role="status">{bloqueo ? 'Bloqueo cancelado.' : 'Reserva cancelada.'} Las fechas quedaron libres.</p>
       ) : (
-        <button className="dark" disabled={loading} onClick={() => setConfirm(true)}>
-          {loading ? 'Cancelando…' : accion}
-        </button>
+        <>
+          {!loading && (
+            <Link className="action" to={`editar${search}`}>
+              {bloqueo ? 'Editar bloqueo' : 'Editar reserva'}
+            </Link>
+          )}
+          <button className="dark" disabled={loading} onClick={() => setConfirm(true)}>
+            {loading ? 'Cancelando…' : accion}
+          </button>
+        </>
       )}
       {confirm && (
         <Confirm title={`¿${accion}?`} action={`Sí, ${accion.toLowerCase()}`}

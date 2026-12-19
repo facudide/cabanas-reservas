@@ -14,10 +14,10 @@ export default function MonthGrid({ mes, onChange, desde, hasta, hoy, renderDay 
   return (
     <>
       <div className="calendar-nav">
-        <button className="round" aria-label="Mes anterior" disabled={mes <= desde}
+        <button type="button" className="round" aria-label="Mes anterior" disabled={mes <= desde}
           onClick={() => onChange(inicioMes(mes, -1))}>←</button>
         <strong aria-live="polite">{nombreMes.format(primero)}</strong>
-        <button className="round" aria-label="Mes siguiente" disabled={siguiente > hasta}
+        <button type="button" className="round" aria-label="Mes siguiente" disabled={siguiente > hasta}
           onClick={() => onChange(siguiente)}>→</button>
       </div>
       <div className="calendar-days">
@@ -28,6 +28,7 @@ export default function MonthGrid({ mes, onChange, desde, hasta, hoy, renderDay 
           const fecha = fechaISO(primero.getUTCFullYear(), primero.getUTCMonth(), i + 1)
           return (
             <button
+              type="button"
               key={fecha}
               style={i === 0 ? { gridColumnStart: inicioSemana + 1 } : undefined}
               aria-current={fecha === hoy ? 'date' : undefined}

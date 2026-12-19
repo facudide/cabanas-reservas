@@ -5,7 +5,7 @@ import Container from '../components/Container'
 import ProtectedRouteHOC from '../components/ProtectedRouteHOC'
 import { logout } from '../store/auth.slice'
 import Agenda from './Agenda'
-import Marcar from './Marcar'
+import Marcar, { EditarReserva } from './Marcar'
 import Lugares from './Lugares'
 import Catalogo, { Nuevo } from './Catalogo'
 import Login from './Login'
@@ -53,6 +53,7 @@ export default function Admin() {
             <Route element={<ProtectedPanel />}>
               <Route index element={<Agenda />} />
               <Route path="reservas/:id" element={<Reserva />} />
+              <Route path="reservas/:id/editar" element={<EditarReserva />} />
               <Route path="marcar" element={<Marcar />} />
               <Route path="bloquear" element={<Marcar bloqueo />} />
               <Route path="lugares" element={<Lugares />} />

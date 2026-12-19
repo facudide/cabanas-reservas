@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getErrorMessage } from '../config/errors'
 import { getDisponibilidad } from '../mocks/disponibilidad'
-import { fechaCorta, fechaISO, hoyEnUruguay } from '../utils/fechas'
+import { fechaCorta, fechaISO, hoyEnUruguay, inicioMes } from '../utils/fechas'
 import WhatsAppButton from './WhatsAppButton'
 import Calendar from './Calendar'
 import ErrorAlert from './ErrorAlert'
@@ -10,6 +10,7 @@ import './Availability.css'
 export default function Availability({ cabana }) {
   const [disponibilidad, setDisponibilidad] = useState(null)
   const [serverError, setServerError] = useState('')
+  const [mes, setMes] = useState(() => inicioMes(hoyEnUruguay()))
   const [entrada, setEntrada] = useState('')
   const [salida, setSalida] = useState('')
 
@@ -52,6 +53,8 @@ export default function Availability({ cabana }) {
       <div className="availability-content">
         <Calendar
           {...disponibilidad}
+          mes={mes}
+          onChange={setMes}
           entrada={entrada}
           salida={salida}
           limiteSalida={limiteSalida}

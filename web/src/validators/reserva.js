@@ -20,7 +20,10 @@ export const reservaSchema = Joi.object({
     if (value <= helpers.state.ancestors[0].desde) return helpers.error('fecha.rango')
     return value
   }).messages({ 'fecha.rango': 'La salida tiene que ser posterior a la entrada.' }),
-  nombre: Joi.string().trim().max(100).allow('').messages({
+  nombre: Joi.string().trim().max(100).when('$reserva.cliente', {
+    is: Joi.exist(), then: Joi.string().min(1).required(), otherwise: Joi.string().allow(''),
+  }).messages({
+    'string.empty': 'Ingresá el nombre del cliente.',
     'string.max': 'El nombre admite hasta 100 caracteres.',
   }),
   telefono: Joi.string().trim().allow('').max(30).custom((value, helpers) => {
@@ -30,7 +33,9 @@ export const reservaSchema = Joi.object({
     'string.max': 'El teléfono admite hasta 30 caracteres.',
     'cliente.nombre': 'Para guardar el teléfono, ingresá también el nombre.',
   }),
-  huespedes: Joi.number().empty('').integer().min(1).max(50).messages({
+  huespedes: Joi.number().empty('').integer().min(1).max(50).when('$reserva.huespedes', {
+    is: Joi.exist(), then: Joi.required(),
+  }).messages({
     '*': 'Ingresá entre 1 y 50 huéspedes.',
   }),
   notas: Joi.string().trim().allow('').max(500).messages({

@@ -1,9 +1,6 @@
-import { useState } from 'react'
-import { inicioMes } from '../utils/fechas'
 import MonthGrid from './MonthGrid'
 
-export default function Calendar({ desde, hasta, ocupado, entrada, salida, limiteSalida, onSelect }) {
-  const [mes, setMes] = useState(() => inicioMes(desde))
+export default function Calendar({ mes, onChange, desde, hasta, hoy = desde, ocupado, entrada, salida, limiteSalida, onSelect }) {
   const eligiendoSalida = entrada && !salida
 
   function renderDay(fecha, label) {
@@ -28,7 +25,7 @@ export default function Calendar({ desde, hasta, ocupado, entrada, salida, limit
 
   return (
     <div className="calendar">
-      <MonthGrid mes={mes} onChange={setMes} desde={desde} hasta={hasta} hoy={desde} renderDay={renderDay} />
+      <MonthGrid mes={mes} onChange={onChange} desde={desde} hasta={hasta} hoy={hoy} renderDay={renderDay} />
       <div className="calendar-key">
         <span>Libre</span>
         <span className="occupied">Ocupado</span>
