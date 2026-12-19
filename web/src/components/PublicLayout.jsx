@@ -42,6 +42,7 @@ export default function PublicLayout() {
   const number = getWhatsAppNumber()
 
   useEffect(() => {
+    if (pathname.startsWith('/cabanas/') && hash === '#disponibilidad') return
     const section = document.getElementById(hash.slice(1))
     if (section) {
       section.scrollIntoView?.()
@@ -49,7 +50,7 @@ export default function PublicLayout() {
     } else {
       document.querySelector('.public')?.scrollIntoView?.()
     }
-  }, [key, hash])
+  }, [key, hash, pathname])
 
   return (
     <div className="public">
@@ -62,7 +63,6 @@ export default function PublicLayout() {
           {number && <p>+{number}</p>}
         </div>
         <div><WhatsAppButton variant="dark" message={consulta} /></div>
-        <p className="notice">Las imágenes y los datos de las cabañas son ilustrativos.</p>
       </footer>
     </div>
   )

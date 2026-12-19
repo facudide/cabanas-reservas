@@ -235,7 +235,7 @@
   object-position: 68% center;
 }
 
-.hero::after {
+.hero:has(img)::after {
   content: '';
   background: var(--color-velo);
 }
@@ -362,10 +362,6 @@
 .footer p {
   margin-top: var(--espacio-1);
   font-size: 15px;
-}
-
-.footer .notice {
-  flex-basis: 100%;
 }
 
 .footer .button,

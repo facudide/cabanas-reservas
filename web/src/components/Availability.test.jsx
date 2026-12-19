@@ -1,12 +1,16 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import Availability from './Availability'
-import * as disponibilidad from '../mocks/disponibilidad'
+import { api } from '../config/api.config'
+import { getDisponibilidad } from '../mocks/disponibilidad'
 import { getCabana } from '../mocks/catalogo'
 
 const { cabana } = getCabana('cabana-del-sauce')
 
 beforeEach(() => {
+  vi.spyOn(api, 'get').mockImplementation(async (path, { params }) => ({
+    data: await getDisponibilidad(path.split('/')[2], params),
+  }))
   vi.useFakeTimers({ toFake: ['Date'] })
   // En Uruguay todavía es 28 de febrero de un año bisiesto.
   vi.setSystemTime(new Date('2028-02-29T01:00:00Z'))
@@ -30,9 +34,10 @@ function dia(numero, mes = 'febrero') {
 }
 
 it('pide hasta 12 meses de la cabaña y no permite elegir días pasados ni una estadía vacía', async () => {
-  const get = vi.spyOn(disponibilidad, 'getDisponibilidad')
   await mostrarCalendario()
-  expect(get).toHaveBeenCalledWith(cabana.id, { desde: '2028-02-28', hasta: '2029-02-28' })
+  expect(api.get).toHaveBeenCalledWith(`/cabanas/${cabana.id}/disponibilidad`, {
+    params: { desde: '2028-02-28', hasta: '2029-02-28' }, signal: expect.any(AbortSignal),
+  })
   expect(screen.getByRole('button', { name: 'Mes anterior' }).disabled).toBe(true)
   expect(dia(27).disabled).toBe(true)
   expect(dia(28).disabled).toBe(false)
@@ -43,10 +48,10 @@ it('pide hasta 12 meses de la cabaña y no permite elegir días pasados ni una e
 })
 
 it('permite salir al empezar otra estadía y entrar cuando termina, sin saltar noches ocupadas', async () => {
-  vi.spyOn(disponibilidad, 'getDisponibilidad').mockResolvedValue({
+  api.get.mockResolvedValue({ data: {
     message: 'Disponibilidad',
     ocupado: [{ desde: '2028-03-01', hasta: '2028-03-04' }],
-  })
+  } })
   await mostrarCalendario()
   fireEvent.click(dia(29))
   fireEvent.click(screen.getByRole('button', { name: 'Mes siguiente' }))
@@ -71,10 +76,10 @@ it('permite salir al empezar otra estadía y entrar cuando termina, sin saltar n
 })
 
 it('no salta un bloqueo que quedó en el mes anterior', async () => {
-  vi.spyOn(disponibilidad, 'getDisponibilidad').mockResolvedValue({
+  api.get.mockResolvedValue({ data: {
     message: 'Disponibilidad',
     ocupado: [{ desde: '2028-02-29', hasta: '2028-03-01' }],
-  })
+  } })
   await mostrarCalendario()
   fireEvent.click(dia(28))
   fireEvent.click(screen.getByRole('button', { name: 'Mes siguiente' }))
@@ -94,23 +99,36 @@ it('mantiene el calendario cuando falta el número y evita armar un enlace invá
 })
 
 it('no muestra días libres si falla la consulta', async () => {
-  vi.spyOn(disponibilidad, 'getDisponibilidad').mockRejectedValue({
+  api.get.mockRejectedValueOnce({
     response: { data: { message: 'No se pudo consultar la disponibilidad' } },
   })
   render(<Availability cabana={cabana} />)
   expect((await screen.findByRole('alert')).textContent).toBe('No se pudo consultar la disponibilidad')
-  expect(screen.queryByRole('button')).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Mes siguiente' })).toBeNull()
+  fireEvent.click(screen.getByText('Reintentar'))
+  await screen.findByRole('button', { name: 'Mes siguiente' })
 })
 
 it('limita la consulta a 12 meses aunque hoy sea 29 de febrero', async () => {
   vi.setSystemTime(new Date('2028-02-29T15:00:00Z'))
-  const get = vi.spyOn(disponibilidad, 'getDisponibilidad')
   await mostrarCalendario()
-  expect(get).toHaveBeenCalledWith(cabana.id, { desde: '2028-02-29', hasta: '2029-02-28' })
+  expect(api.get).toHaveBeenCalledWith(`/cabanas/${cabana.id}/disponibilidad`, {
+    params: { desde: '2028-02-29', hasta: '2029-02-28' }, signal: expect.any(AbortSignal),
+  })
 })
 
 it('el mock devuelve solo los rangos que tocan la ventana solicitada', async () => {
   const ventana = { desde: '2028-03-08', hasta: '2028-03-19' }
-  const { ocupado } = await disponibilidad.getDisponibilidad(cabana.id, ventana)
+  const { ocupado } = await getDisponibilidad(cabana.id, ventana)
   expect(ocupado).toEqual([{ desde: '2028-03-06', hasta: '2028-03-09' }])
+})
+
+it('una lista vacía significa que todas las noches de la ventana están libres', async () => {
+  api.get.mockResolvedValueOnce({ data: { ocupado: [] } })
+  render(<Availability cabana={cabana} />)
+  expect(screen.getByRole('status').textContent).toContain('Cargando disponibilidad')
+  await screen.findByRole('button', { name: 'Mes siguiente' })
+  fireEvent.click(dia(28))
+  fireEvent.click(dia(29))
+  expect(screen.getByRole('link', { name: 'Consultar por WhatsApp' })).toBeTruthy()
 })

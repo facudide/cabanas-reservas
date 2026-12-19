@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import Photo from './Photo'
 
-export default function Gallery({ fotos }) {
+export default function Gallery({ fotos, nombre }) {
   const [index, setIndex] = useState(0)
   const ordered = [...fotos].sort((a, b) => a.orden - b.orden)
   const foto = ordered[index]
 
-  if (!foto) return <Photo description="Foto de la cabaña" />
+  if (!foto) return <Photo description="Todavía no hay fotos de esta cabaña." />
 
   return (
     <section className="gallery" aria-label="Galería de fotos">
-      <Photo key={foto.id} foto={foto} />
+      <Photo key={foto.id} foto={foto} description={nombre || "Foto de la cabaña"} />
       {ordered.length > 1 && (
         <div className="gallery-controls">
           <button className="round" type="button" aria-label="Foto anterior"
